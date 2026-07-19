@@ -1,0 +1,53 @@
+# Keil MDK 编译生成文件
+*.bak
+*.ddk
+*.edk
+*.lst
+*.lnp
+*.mpf
+*.mpj
+*.obj
+*.omf
+*.plg
+*.rpt
+*.tmp
+*.__i
+*.crf
+*.o
+*.d
+*.axf
+*.tra
+*.dep
+*.iex
+*.htm
+*.sct
+*.map
+
+# IDE and editor state
+.vs/
+.visualgdb/
+*.user
+*.suo
+*.VC.db
+*.VC.VC.opendb
+
+# Build outputs
+Debug/
+Release/
+build/
+out/
+*.dep
+*.ihex
+*.hex
+*.bin
+*.elf
+*.map
+
+# Backup and temporary files
+*.old
+*.bak
+*.tmp
+*.log
+
+
+
