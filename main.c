@@ -63,7 +63,7 @@ void Task_pm6500_Read(void)
 //==============================================================================
 void Task_Uart1Echo_Process(void)
 {
-    uint8_t recvBuf[512]; // 临时缓冲区，大小可根据实际调整
+    uint8_t recvBuf[1024]; // 临时缓冲区，大小可根据实际调整
     uint16_t len;
 
     // 循环读取，直到缓冲区中没有新数据为止（防止多条命令堆积）
@@ -111,7 +111,13 @@ void Task_Uart1Echo_Process(void)
             }
         }
     }
-    DMA_USART1_SendString("123,ABC\r\n");
+    //DMA_USART1_SendString("123,ABC\r\n");
+    
+//    DMA_USART1_SendString("pitchDeg ");     USART1_SendInt((int)(attState.pitchDeg * 1000));    DMA_USART1_SendString(" \r\n");
+//    DMA_USART1_SendString("rollDeg  ");     USART1_SendInt((int)(attState.rollDeg * 1000));     DMA_USART1_SendString(" \r\n");
+//    DMA_USART1_SendString("yawDeg   ");     USART1_SendInt((int)(attState.yawDeg * 1000));      DMA_USART1_SendString(" \r\n");
+
+    
 }
 
 
@@ -159,7 +165,7 @@ int main()
     PPM_Init();
     PC13_LED_init();
     PWM_Init();
-    DMA_USART1_Init(9600);
+    DMA_USART1_Init(115200);
     
     systick_delay_ms(2000);
     
@@ -169,14 +175,13 @@ int main()
     SCH_Init();
     //================================================================
     
-    SCH_AddTask(PC13_LED_toggle     , 20                , 14);
-    SCH_AddTask(Task_pm6500_Read    , IMU_TASK_PERIOD_MS, 10);
-    
+    SCH_AddTask(PC13_LED_toggle         , 20                    , 14);
+    SCH_AddTask(Task_pm6500_Read        , IMU_TASK_PERIOD_MS    , 10);
+    SCH_AddTask(Task_Uart1Echo_Process  , 50                    , 13);
     //================================================================
     
  while (1)
   {
-      Task_Uart1Echo_Process();
       
   }
 }

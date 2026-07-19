@@ -17,8 +17,8 @@ void DMA_USART1_Send(const uint8_t *data, uint16_t len);
 /* 通过DMA发送字符串 */
 void DMA_USART1_SendString(const char *str);
 
-/* 串口格式化输出（类似printf） */
-void Serial1_Printf(char *format, ...);
+// 通过USART1发送整数（阻塞） */
+void USART1_SendInt(int value);
 
 /* 从DMA接收缓冲区读取数据（非阻塞，返回实际读取字节数） */
 uint16_t DMA_USART1_Read(uint8_t *out, uint16_t maxLen);

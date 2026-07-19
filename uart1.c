@@ -111,16 +111,43 @@ void DMA_USART1_SendString(const char *str)
     DMA_USART1_Send((const uint8_t *)str, strlen(str));
 }
 
-/* 串口格式化输出（类似 printf） */
-void Serial1_Printf(char *format, ...)
-{
-    char buf[UART1_PRINTF_BUF_SIZE];
-    va_list args;
-    va_start(args, format);
-    vsnprintf(buf, sizeof(buf), format, args);
-    va_end(args);
 
-    DMA_USART1_SendString(buf);
+void USART1_SendInt(int value)
+{
+    char buffer[12]; // 足够存放 int32 最大值 + 符号 + 终止符
+    int i = 0;
+    uint8_t negative = 0;
+
+    // 处理负数
+    if (value < 0) {
+        negative = 1;
+        value = -value; // 注意：INT_MIN 取反会溢出，但本函数假定输入在合理范围内
+    }
+
+    // 逐位提取（逆序）
+    do {
+        buffer[i++] = '0' + (value % 10);
+        value /= 10;
+    } while (value > 0);
+
+    // 添加负号
+    if (negative) {
+        buffer[i++] = '-';
+    }
+
+    // 反转字符串为正序
+    int start = 0, end = i - 1;
+    while (start < end) {
+        char temp = buffer[start];
+        buffer[start] = buffer[end];
+        buffer[end] = temp;
+        start++;
+        end--;
+    }
+
+    buffer[i] = '\0'; // 字符串结束
+
+    DMA_USART1_SendString(buffer);
 }
 
 /* 从接收缓冲区读取数据（非阻塞） */
