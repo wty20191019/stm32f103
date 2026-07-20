@@ -78,14 +78,14 @@ void AllControl_Init(void)
     #else//=======================================================================
     {
         //角度环PID参数
-        PID_Init(&All_PID_Controler0.Pitch_Angle_Control    , 4.89f, 0.92f, 0.26f, -PITCH_RATE_MAX_DPS      , PITCH_RATE_MAX_DPS    );
-        PID_Init(&All_PID_Controler0.Roll_Angle_Control     , 4.89f, 0.92f, 0.26f, -ROLL_RATE_MAX_DPS       , ROLL_RATE_MAX_DPS     );
-        PID_Init(&All_PID_Controler0.Yaw_Angle_Control      , 3.50f, 0.00f, 1.00f, -YAW_RATE_MAX_DPS        , YAW_RATE_MAX_DPS      );
+        PID_Init(&All_PID_Controler0.Pitch_Angle_Control    , 1.00f, 0.00f, 0.00f, -PITCH_RATE_MAX_DPS      , PITCH_RATE_MAX_DPS    );
+        PID_Init(&All_PID_Controler0.Roll_Angle_Control     , 1.00f, 0.00f, 0.00f, -ROLL_RATE_MAX_DPS       , ROLL_RATE_MAX_DPS     );
+        PID_Init(&All_PID_Controler0.Yaw_Angle_Control      , 1.00f, 0.00f, 0.00f, -YAW_RATE_MAX_DPS        , YAW_RATE_MAX_DPS      );
 
         //角速度环PID参数
-        PID_Init(&All_PID_Controler0.Pitch_Gyro_Control     , 0.40f, 0.47f, 0.03f, -PITCH_PID_OUTPUT_MAX    , PITCH_PID_OUTPUT_MAX  );
-        PID_Init(&All_PID_Controler0.Roll_Gyro_Control      , 0.40f, 0.47f, 0.03f, -ROLL_PID_OUTPUT_MAX     , ROLL_PID_OUTPUT_MAX   );
-        PID_Init(&All_PID_Controler0.Yaw_Gyro_Control       , 1.50f, 3.00f, 0.00f, -YAW_PID_OUTPUT_MAX      , YAW_PID_OUTPUT_MAX    );
+        PID_Init(&All_PID_Controler0.Pitch_Gyro_Control     , 1.00f, 0.00f, 0.00f, -PITCH_PID_OUTPUT_MAX    , PITCH_PID_OUTPUT_MAX  );
+        PID_Init(&All_PID_Controler0.Roll_Gyro_Control      , 1.00f, 0.00f, 0.00f, -ROLL_PID_OUTPUT_MAX     , ROLL_PID_OUTPUT_MAX   );
+        PID_Init(&All_PID_Controler0.Yaw_Gyro_Control       , 1.00f, 0.00f, 0.00f, -YAW_PID_OUTPUT_MAX      , YAW_PID_OUTPUT_MAX    );
         
     }
     #endif //======================================================================
