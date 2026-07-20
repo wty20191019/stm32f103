@@ -12,51 +12,38 @@
 #include <imu_bias_calib.h>
 #include <mpu_zoom.h>
 #include <attitude6axis.h>
+#include <esc_calibration.h>
+#include "pid.h"
+#include <all_control.h>
+#include "All_Data.h"
 
 #define IMU_TASK_PERIOD_MS  (5)
 
-
-MPU6500_Data_t mpu_data0; // 原始数据
-
-MPU6500_Data_t Zoom_mpu_data0; // 缩放后的数据
-
-MPU6500_FilterGroup mpu_filter; // 滤波器组实例
-MPU6500_Data_t RF_Zoom_mpu_data0; // 滤波后数据
-
-IMU_BiasCalibState imu_bias_calib; // IMU 偏置校准与跟踪状态
-MPU6500_Data_t BT_RF_Zoom_mpu_data0; // 偏置补偿后数据
-
-Attitude6AxisState attState; // 姿态解算状态
-
-
-
+#define ESC_AUTO_CALIBRATION         (0)       //首次使用或更换电调时建议打开，按文章流程自动完成解锁/行程校准
 
 
 
 void IMU_Init(void)
 {
     MPU6500_Init(); // 初始化MPU6500
-    MPU6500_Filter_Init(&mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 8.0f, 200); // 初始化滤波器组，采样频率 = 1000 / IMU_TASK_PERIOD_MS Hz，截止频率 ，预热次数
-    IMU_BiasCalib_Init(&imu_bias_calib); //初始化IMU偏置校准与跟踪
-    Attitude6Axis_Init(&attState, 2.0f, 0.02f); // 初始化姿态解算器
+    MPU6500_Filter_Init(&all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 8.0f, 200); // 初始化滤波器组，采样频率 = 1000 / IMU_TASK_PERIOD_MS Hz，截止频率 ，预热次数
+    IMU_BiasCalib_Init(&all_data.imu_bias_calib); //初始化IMU偏置校准与跟踪
+    Attitude6Axis_Init(&all_data.attState, 2.0f, 0.02f); // 初始化姿态解算器
     
 }
 
-
-
 void Task_pm6500_Read(void)
 {
-    MPU6500_ReadAll(&mpu_data0); // 读取原始数据
+    MPU6500_ReadAll(&all_data.mpu_data0); // 读取原始数据
     
-    MPU6500_ConvertToPhysical(&mpu_data0, &Zoom_mpu_data0); // 转换为物理量
+    MPU6500_ConvertToPhysical(&all_data.mpu_data0, &all_data.Zoom_mpu_data0); // 转换为物理量
     
-    MPU6500_Filter_ProcessEx(&Zoom_mpu_data0, &RF_Zoom_mpu_data0, &mpu_filter); // 滤波处理
-    IMU_BiasCalib_Update(&imu_bias_calib, &RF_Zoom_mpu_data0, &BT_RF_Zoom_mpu_data0); // 偏置校准与跟踪
+    MPU6500_Filter_ProcessEx(&all_data.Zoom_mpu_data0, &all_data.RF_Zoom_mpu_data0, &all_data.mpu_filter); // 滤波处理
+    IMU_BiasCalib_Update(&all_data.imu_bias_calib, &all_data.RF_Zoom_mpu_data0, &all_data.BT_RF_Zoom_mpu_data0); // 偏置校准与跟踪
     
-    Attitude6Axis_Update(&attState, &BT_RF_Zoom_mpu_data0, IMU_TASK_PERIOD_MS * 0.001f); // 姿态解算
+    Attitude6Axis_Update(&all_data.attState, &all_data.BT_RF_Zoom_mpu_data0, IMU_TASK_PERIOD_MS * 0.001f); // 姿态解算
     
 }   
-
 
 //==============================================================================
 // brief 从串口接收缓冲区读取数据，回显并解析 [slider,id,gain] 命令
@@ -164,7 +151,19 @@ int main()
     NVIC_Config();
     PPM_Init();
     PC13_LED_init();
+    
     PWM_Init();
+    if (ESC_AUTO_CALIBRATION != 0U)             //电调自动校准功能
+    {
+        ESC_CalibrateSequence(3000U, 2000U);    
+    }
+    else
+    {
+        ESC_Init();
+    }
+    
+    
+    
     DMA_USART1_Init(115200);
     
     systick_delay_ms(2000);
@@ -182,6 +181,6 @@ int main()
     
  while (1)
   {
-      
+      TASK_ALLControl_Update(); 
   }
 }

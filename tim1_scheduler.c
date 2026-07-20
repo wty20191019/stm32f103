@@ -118,14 +118,7 @@ void SCH_Dispatch(void)
     }
 }
 
-void SCH_Delay(uint32_t ms)
-{
-    uint32_t start_tick = tim1_tick;
 
-    while ((tim1_tick - start_tick) < ms) {
-        //__WFI();
-    }
-}
 
 /* TIM1更新中断服务函数 */
 void TIM1_UP_IRQHandler(void)

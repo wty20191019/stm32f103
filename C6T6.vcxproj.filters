@@ -52,6 +52,15 @@
     <Filter Include="Source files\systick_delay">
       <UniqueIdentifier>{7edecdca-972b-4168-ba69-8c4f4a1200ee}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source files\Control">
+      <UniqueIdentifier>{2d55ef58-a46c-431c-b817-08ba5b12774b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\esc_calibration">
+      <UniqueIdentifier>{5b34094b-1b47-4ec1-91eb-bf024036bb1e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\All_Data">
+      <UniqueIdentifier>{5d8daecf-6add-4d79-af18-1834f5af376e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.c">
@@ -89,6 +98,18 @@
     </ClCompile>
     <ClCompile Include="attitude6axis.c">
       <Filter>Source files\mpu</Filter>
+    </ClCompile>
+    <ClCompile Include="pid.c">
+      <Filter>Source files\Control</Filter>
+    </ClCompile>
+    <ClCompile Include="esc_calibration.c">
+      <Filter>Source files\esc_calibration</Filter>
+    </ClCompile>
+    <ClCompile Include="all_control.c">
+      <Filter>Source files\Control</Filter>
+    </ClCompile>
+    <ClCompile Include="All_Data.c">
+      <Filter>Source files\All_Data</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -306,6 +327,18 @@
     </ClInclude>
     <ClInclude Include="attitude6axis.h">
       <Filter>Source files\mpu</Filter>
+    </ClInclude>
+    <ClInclude Include="pid.h">
+      <Filter>Source files\Control</Filter>
+    </ClInclude>
+    <ClInclude Include="esc_calibration.h">
+      <Filter>Source files\esc_calibration</Filter>
+    </ClInclude>
+    <ClInclude Include="all_control.h">
+      <Filter>Source files\Control</Filter>
+    </ClInclude>
+    <ClInclude Include="All_Data.h">
+      <Filter>Source files\All_Data</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
