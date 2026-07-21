@@ -73,6 +73,7 @@
     <ClCompile Include="All_Data.c" />
     <ClCompile Include="attitude6axis.c" />
     <ClCompile Include="esc_calibration.c" />
+    <ClCompile Include="flash_pid.c" />
     <ClCompile Include="imu_bias_calib.c" />
     <ClCompile Include="mpu_zoom.c" />
     <ClCompile Include="mpu6500.c" />
@@ -90,6 +91,7 @@
     <ClInclude Include="All_Data.h" />
     <ClInclude Include="attitude6axis.h" />
     <ClInclude Include="esc_calibration.h" />
+    <ClInclude Include="flash_pid.h" />
     <ClInclude Include="imu_bias_calib.h" />
     <ClInclude Include="IMU_FilterPortable.h" />
     <ClInclude Include="mpu6500.h" />

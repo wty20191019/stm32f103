@@ -16,10 +16,12 @@
 #include "pid.h"
 #include <all_control.h>
 #include "All_Data.h"
+#include <flash_pid.h>
 
 //          all_data
 //          All_PID_Controler0
 //          All_PID_run_date0
+//          PPM_Databuf
 
 #define IMU_TASK_PERIOD_MS  (5)
 
@@ -68,50 +70,16 @@ void Task_Uart1Echo_Process(void)
         DMA_USART1_SendString("\r\n");
 
         // ---------- 解析命令 ----------
-        // 查找 '[' 和 ']'
-        char *pStart = strchr((char *)recvBuf, '[');
-        char *pEnd   = strchr((char *)recvBuf, ']');
-
-        if (pStart && pEnd && pEnd > pStart)
+        int sliderId, gain;
+        int keyId;
+        char keyState[8];
+        if (sscanf((char*)recvBuf, "[slider,%d,%d]", &sliderId, &gain) == 2)
         {
-            // 提取方括号内的内容
-            size_t innerLen = pEnd - pStart - 1;
-            if (innerLen > 0 && innerLen < sizeof(recvBuf))
-            {
-                char inner[64];
-                memcpy(inner, pStart + 1, innerLen);
-                inner[innerLen] = '\0';
-
-                // 用逗号分割三个字段
-                char *token = strtok(inner, ",");
-                if (token && strcmp(token, "slider") == 0)
-                {
-                    token = strtok(NULL, ",");
-                    if (token)
-                    {
-                        int sliderId = atoi(token);
-                        token = strtok(NULL, ",");
-                        if (token)
-                        {
-                            int gain = atoi(token);
-                            // 调用 PID 调节接口
-                            //ALL_Control_TunePidBySlider((uint32_t)sliderId, (float)(gain / 1000.0f));
-                        }
-                    }
-                }
-            }
+            ALL_Control_TunePidBySlider((uint32_t)sliderId, (float)(gain / 1000.0f));
         }
     }
     //DMA_USART1_SendString("123,ABC\r\n");
-    
-//    DMA_USART1_SendString("pitchDeg ");     USART1_SendInt((int)(attState.pitchDeg * 1000));    DMA_USART1_SendString(" \r\n");
-//    DMA_USART1_SendString("rollDeg  ");     USART1_SendInt((int)(attState.rollDeg * 1000));     DMA_USART1_SendString(" \r\n");
-//    DMA_USART1_SendString("yawDeg   ");     USART1_SendInt((int)(attState.yawDeg * 1000));      DMA_USART1_SendString(" \r\n");
-
-    
 }
-
-
 
 void NVIC_Config(void)
 {
@@ -144,13 +112,8 @@ void NVIC_Config(void)
 
 }
 
-
-
-
-
-int main()
+void Init_all(void)
 {
-    
     board_init();
     NVIC_Config();
     PPM_Init();
@@ -166,25 +129,32 @@ int main()
         ESC_Init();
     }
     
-    
-    
     DMA_USART1_Init(115200);
-    
-    systick_delay_ms(2000);
-    
+    systick_delay_ms(200);
     IMU_Init();
+    systick_delay_ms(200);
+    Flash_Init();
+}
+
+
+int main()
+{
     
+    Init_all();
     
     SCH_Init();
     //================================================================
-    
-    SCH_AddTask(PC13_LED_toggle         , 20                    , 14);
     SCH_AddTask(Task_pm6500_Read        , IMU_TASK_PERIOD_MS    , 10);
+    SCH_AddTask(TASK_ALLControl_Update  , IMU_TASK_PERIOD_MS    , 10);
     SCH_AddTask(Task_Uart1Echo_Process  , 50                    , 13);
+    SCH_AddTask(CheckAndSavePID         , 5000                  , 12);
+    SCH_AddTask(PC13_LED_toggle         , 20                    , 14);
+    
     //================================================================
     
  while (1)
   {
-      TASK_ALLControl_Update(); 
+      
   }
+    
 }

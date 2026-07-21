@@ -7,10 +7,11 @@
 #include "tim2_ppm.h"
 #include "All_Data.h"
 #include <esc_calibration.h>
+#include "pid_flash_storage.h"
 
 
 
-#define USE_Flash_PID_Parameter  (0) // 1:使用Flash中保存的PID参数，0:使用代码中定义的默认PID参数
+#define USE_Flash_PID_Parameter  (1) // 1:使用Flash中保存的PID参数，0:使用代码中定义的默认PID参数
 
 
 #define CONTROL_DT_SEC        (0.005f)  //控制循环的时间间隔
@@ -65,8 +66,6 @@ typedef struct
     
 }All_PID_Controler;
 
-static All_PID_Controler All_PID_Controler0;
-
 
 typedef struct
 {
@@ -91,32 +90,10 @@ typedef struct
     float yaw_out;
     
     
-}All_PID_run_date;  
+}All_PID_run_date;
 
-static All_PID_run_date All_PID_run_date0= {
-    .PPM_frame_ready = 0, //PPM帧是否就绪，0:未就绪，1:已就绪
-    .g_control_ready = 0, //PID控制器是否初始化完成，0:未初始化，1:已初始化
-    .g_control_mode = 0,  //控制模式，0:角度环+角速度环，1:仅角速度环
-    .prev_g_control_mode = 0, //上一次的控制模式
-    .ESC_lock_state = 1,   //电机状态，0:解锁，1:锁定
-    .yaw_target = 0.0f, //偏航角目标值
-    .throttle = PPM_MIN_US, //油门值(读取)
-    .run_throttle = PPM_MIN_US, //实际运行的油门值
-    .g_lock_count = 0, //锁定计数器
-    .g_unlock_count = 0, //解锁计数器
-    .roll_set = 0.0f, //横滚角目标值
-    .pitch_set = 0.0f, //俯仰角目标值
-    .yaw_error = 0.0f, //偏航角误差
-    .yaw_rate_set = 0.0f, //角速度设定值由偏航角PID输出得到
-    .roll_rate_set = 0.0f, //角速度设定值由角度PID输出得到
-    .pitch_rate_set = 0.0f, //角速度设定值由角度PID输出得到
-    .pitch_out = 0.0f,//俯仰角速度PID输出
-    .roll_out = 0.0f,//横滚角速度PID输出
-    .yaw_out = 0.0f//偏航角速度PID输出
-        
-    };
-
-
+extern All_PID_Controler All_PID_Controler0;
+extern All_PID_run_date All_PID_run_date0;
 
 // 任务函数声明
 void TASK_ALLControl_Update(void);

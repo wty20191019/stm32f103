@@ -111,6 +111,9 @@
     <ClCompile Include="All_Data.c">
       <Filter>Source files\All_Data</Filter>
     </ClCompile>
+    <ClCompile Include="flash_pid.c">
+      <Filter>Source files\Control</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="system_stm32f10x.c">
@@ -339,6 +342,9 @@
     </ClInclude>
     <ClInclude Include="All_Data.h">
       <Filter>Source files\All_Data</Filter>
+    </ClInclude>
+    <ClInclude Include="flash_pid.h">
+      <Filter>Source files\Control</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

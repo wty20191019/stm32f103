@@ -1,4 +1,33 @@
 #include "all_control.h"
+#include <flash_pid.h>
+
+
+
+All_PID_Controler All_PID_Controler0;
+
+
+All_PID_run_date All_PID_run_date0 = {
+    .PPM_frame_ready = 0,//PPM帧是否就绪，0:未就绪，1:已就绪
+    .g_control_ready = 0,//PID控制器是否初始化完成，0:未初始化，1:已初始化
+    .g_control_mode = 0, //控制模式，0:角度环+角速度环，1:仅角速度环
+    .prev_g_control_mode = 0,//上一次的控制模式
+    .ESC_lock_state = 1, //电机状态，0:解锁，1:锁定
+    .yaw_target = 0.0f,//偏航角目标值
+    .throttle = PPM_MIN_US,//油门值(读取)
+    .run_throttle = PPM_MIN_US,//实际运行的油门值
+    .g_lock_count = 0,//锁定计数器
+    .g_unlock_count = 0,//解锁计数器
+    .roll_set = 0.0f,//横滚角目标值
+    .pitch_set = 0.0f,//俯仰角目标值
+    .yaw_error = 0.0f,//偏航角误差
+    .yaw_rate_set = 0.0f,//角速度设定值由偏航角PID输出得到
+    .roll_rate_set = 0.0f,//角速度设定值由角度PID输出得到
+    .pitch_rate_set = 0.0f,//角速度设定值由角度PID输出得到
+    .pitch_out = 0.0f,//俯仰角速度PID输出
+    .roll_out = 0.0f, //横滚角速度PID输出
+    .yaw_out = 0.0f//偏航角速度PID输出
+        
+};
 
 
 
@@ -71,11 +100,12 @@ static uint16_t ApplyPpmDeadband(uint16_t input)
 
 void AllControl_Init(void)
 {
-    #if (USE_Flash_PID_Parameter)//===============================================
+    if (USE_Flash_PID_Parameter)//===============================================
     {
         // 从Flash中读取PID参数并初始化
+        Flash_LoadPID(&All_PID_Controler0);
     }
-    #else//=======================================================================
+    else
     {
         //角度环PID参数
         PID_Init(&All_PID_Controler0.Pitch_Angle_Control    , 1.00f, 0.00f, 0.00f, -PITCH_RATE_MAX_DPS      , PITCH_RATE_MAX_DPS    );
@@ -87,8 +117,9 @@ void AllControl_Init(void)
         PID_Init(&All_PID_Controler0.Roll_Gyro_Control      , 1.00f, 0.00f, 0.00f, -ROLL_PID_OUTPUT_MAX     , ROLL_PID_OUTPUT_MAX   );
         PID_Init(&All_PID_Controler0.Yaw_Gyro_Control       , 1.00f, 0.00f, 0.00f, -YAW_PID_OUTPUT_MAX      , YAW_PID_OUTPUT_MAX    );
         
+        Flash_SavePID(&All_PID_Controler0);
+        
     }
-    #endif //======================================================================
     
     All_PID_run_date0.g_control_ready = 1U;
     All_PID_run_date0.yaw_target = all_data.attState.yawDeg; //初始化偏航角目标值为当前偏航角
