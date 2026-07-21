@@ -37,8 +37,8 @@ static void I2C_Soft_Init(void)
 
 static void I2C_Delay(void)
 {
-    volatile uint32_t i = 2; // 约 100kHz（可根据主频调整）
-    while (i--) ;
+//    volatile uint32_t i = 0; // 约 100kHz（可根据主频调整）
+//    while (i--) ;
 }
 
 static void I2C_Start(void)
@@ -231,3 +231,4 @@ uint8_t MPU6500_ReadAll(MPU6500_Data_t *data)
 
     return 0;
 }
+
