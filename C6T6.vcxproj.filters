@@ -31,88 +31,91 @@
     <Filter Include="VisualGDB settings">
       <UniqueIdentifier>{add1ba84-d208-4706-adbd-11f3185a7b5c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source files\mpu">
-      <UniqueIdentifier>{c1827a36-c52f-45c3-83a7-3858ce246b93}</UniqueIdentifier>
+    <Filter Include="Source files\uesr">
+      <UniqueIdentifier>{ce601f6c-fed3-47c2-92e8-85c5458da890}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source files\uart">
-      <UniqueIdentifier>{275212bc-a5a1-44ee-9137-451323a40db5}</UniqueIdentifier>
+    <Filter Include="Source files\uesr\All_Data">
+      <UniqueIdentifier>{5d8daecf-6add-4d79-af18-1834f5af376e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source files\ppm">
-      <UniqueIdentifier>{f8a27ad0-6d83-4967-8180-db69cd17810a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source files\PC13_LED">
-      <UniqueIdentifier>{85b3fa14-cec5-4d72-8728-96ec4d137a1d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source files\pwm">
-      <UniqueIdentifier>{6b4653cc-2cef-49cf-b4aa-8e3665bdf3a4}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source files\tim1_scheduler">
-      <UniqueIdentifier>{8b2feed9-c143-4326-83f4-7ddb13160b5e}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source files\systick_delay">
-      <UniqueIdentifier>{7edecdca-972b-4168-ba69-8c4f4a1200ee}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source files\Control">
-      <UniqueIdentifier>{2d55ef58-a46c-431c-b817-08ba5b12774b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source files\esc_calibration">
+    <Filter Include="Source files\uesr\esc_calibration">
       <UniqueIdentifier>{5b34094b-1b47-4ec1-91eb-bf024036bb1e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source files\All_Data">
-      <UniqueIdentifier>{5d8daecf-6add-4d79-af18-1834f5af376e}</UniqueIdentifier>
+    <Filter Include="Source files\uesr\mpu">
+      <UniqueIdentifier>{c1827a36-c52f-45c3-83a7-3858ce246b93}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\uesr\PC13_LED">
+      <UniqueIdentifier>{85b3fa14-cec5-4d72-8728-96ec4d137a1d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\uesr\ppm">
+      <UniqueIdentifier>{f8a27ad0-6d83-4967-8180-db69cd17810a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\uesr\pwm">
+      <UniqueIdentifier>{6b4653cc-2cef-49cf-b4aa-8e3665bdf3a4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\uesr\systick_delay">
+      <UniqueIdentifier>{7edecdca-972b-4168-ba69-8c4f4a1200ee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\uesr\tim1_scheduler">
+      <UniqueIdentifier>{8b2feed9-c143-4326-83f4-7ddb13160b5e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\uesr\uart">
+      <UniqueIdentifier>{275212bc-a5a1-44ee-9137-451323a40db5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\uesr\All_Control">
+      <UniqueIdentifier>{2d55ef58-a46c-431c-b817-08ba5b12774b}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.c">
-      <Filter>Source files</Filter>
-    </ClCompile>
     <ClCompile Include="imu_bias_calib.c">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
     <ClCompile Include="mpu_zoom.c">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
     <ClCompile Include="mpu6500.c">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
     <ClCompile Include="mpu6500_filter.c">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
     <ClCompile Include="uart1.c">
-      <Filter>Source files\uart</Filter>
+      <Filter>Source files\uesr\uart</Filter>
     </ClCompile>
     <ClCompile Include="PC13_LED.c">
-      <Filter>Source files\PC13_LED</Filter>
+      <Filter>Source files\uesr\PC13_LED</Filter>
     </ClCompile>
     <ClCompile Include="tim2_ppm.c">
-      <Filter>Source files\ppm</Filter>
+      <Filter>Source files\uesr\ppm</Filter>
     </ClCompile>
     <ClCompile Include="pwm.c">
-      <Filter>Source files\pwm</Filter>
+      <Filter>Source files\uesr\pwm</Filter>
     </ClCompile>
     <ClCompile Include="tim1_scheduler.c">
-      <Filter>Source files\tim1_scheduler</Filter>
+      <Filter>Source files\uesr\tim1_scheduler</Filter>
     </ClCompile>
     <ClCompile Include="systick_delay.c">
-      <Filter>Source files\systick_delay</Filter>
+      <Filter>Source files\uesr\systick_delay</Filter>
     </ClCompile>
     <ClCompile Include="attitude6axis.c">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
     <ClCompile Include="pid.c">
-      <Filter>Source files\Control</Filter>
+      <Filter>Source files\uesr\All_Control</Filter>
     </ClCompile>
     <ClCompile Include="esc_calibration.c">
-      <Filter>Source files\esc_calibration</Filter>
+      <Filter>Source files\uesr\esc_calibration</Filter>
     </ClCompile>
     <ClCompile Include="all_control.c">
-      <Filter>Source files\Control</Filter>
+      <Filter>Source files\uesr\All_Control</Filter>
     </ClCompile>
     <ClCompile Include="All_Data.c">
-      <Filter>Source files\All_Data</Filter>
+      <Filter>Source files\uesr\All_Data</Filter>
     </ClCompile>
     <ClCompile Include="flash_pid.c">
-      <Filter>Source files\Control</Filter>
+      <Filter>Source files\uesr\All_Control</Filter>
+    </ClCompile>
+    <ClCompile Include="main.c">
+      <Filter>Source files\uesr</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -293,58 +296,58 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="imu_bias_calib.h">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
     <ClInclude Include="IMU_FilterPortable.h">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
     <ClInclude Include="mpu6500_filter.h">
-      <Filter>Source files\mpu</Filter>
-    </ClInclude>
-    <ClInclude Include="include.h">
-      <Filter>Source files</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
     <ClInclude Include="mpu6500.h">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
     <ClInclude Include="mpu_zoom.h">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
     <ClInclude Include="uart1.h">
-      <Filter>Source files\uart</Filter>
+      <Filter>Source files\uesr\uart</Filter>
     </ClInclude>
     <ClInclude Include="PC13_LED.h">
-      <Filter>Source files\PC13_LED</Filter>
+      <Filter>Source files\uesr\PC13_LED</Filter>
     </ClInclude>
     <ClInclude Include="tim2_ppm.h">
-      <Filter>Source files\ppm</Filter>
+      <Filter>Source files\uesr\ppm</Filter>
     </ClInclude>
     <ClInclude Include="pwm.h">
-      <Filter>Source files\pwm</Filter>
+      <Filter>Source files\uesr\pwm</Filter>
     </ClInclude>
     <ClInclude Include="tim1_scheduler.h">
-      <Filter>Source files\tim1_scheduler</Filter>
+      <Filter>Source files\uesr\tim1_scheduler</Filter>
     </ClInclude>
     <ClInclude Include="systick_delay.h">
-      <Filter>Source files\systick_delay</Filter>
+      <Filter>Source files\uesr\systick_delay</Filter>
     </ClInclude>
     <ClInclude Include="attitude6axis.h">
-      <Filter>Source files\mpu</Filter>
+      <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
     <ClInclude Include="pid.h">
-      <Filter>Source files\Control</Filter>
+      <Filter>Source files\uesr\All_Control</Filter>
     </ClInclude>
     <ClInclude Include="esc_calibration.h">
-      <Filter>Source files\esc_calibration</Filter>
+      <Filter>Source files\uesr\esc_calibration</Filter>
     </ClInclude>
     <ClInclude Include="all_control.h">
-      <Filter>Source files\Control</Filter>
+      <Filter>Source files\uesr\All_Control</Filter>
     </ClInclude>
     <ClInclude Include="All_Data.h">
-      <Filter>Source files\All_Data</Filter>
+      <Filter>Source files\uesr\All_Data</Filter>
     </ClInclude>
     <ClInclude Include="flash_pid.h">
-      <Filter>Source files\Control</Filter>
+      <Filter>Source files\uesr\All_Control</Filter>
+    </ClInclude>
+    <ClInclude Include="include.h">
+      <Filter>Source files\uesr</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
