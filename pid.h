@@ -24,11 +24,12 @@ typedef struct {
 
 } PID_Handle_t;
 
-void PID_Init(PID_Handle_t *pid, float kp, float ki, float kd, float outMin, float outMax); //初始化PID控制器参数
+void PID_Init(PID_Handle_t *pid, float kp, float ki, float kd, float out_limt, float integrator_limt, float derivativeFilterAlpha);
 void PID_Reset(PID_Handle_t *pid); //重置PID控制器状态（积分器和前一个误差等）
 float PID_Update(PID_Handle_t *pid, float setpoint, float measurement, float dt); //计算PID控制输出，输入为设定值、测量值和时间间隔，输出为控制量
 
 #endif 
+
 
 
 

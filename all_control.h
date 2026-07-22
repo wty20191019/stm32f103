@@ -19,17 +19,10 @@
 #define ROLL_ANGLE_MAX_DEG    (10.0f)   //最大横滚角度，单位度
 #define PITCH_ANGLE_MAX_DEG   (10.0f)   //最大俯仰角度，单位度
 
-//pid参数的最大输出值
-#define PITCH_RATE_MAX_DPS    (270.0f)  //最大俯仰角速度PID，单位度每秒
-#define ROLL_RATE_MAX_DPS     (270.0f)  //最大横滚角速度PID，单位度每秒
-#define YAW_RATE_MAX_DPS      (30.0f)   //最大偏航角速度PID，单位度每秒
-
-#define PITCH_PID_OUTPUT_MAX  (400.0f)  //PITCH_PID输出max
-#define ROLL_PID_OUTPUT_MAX   (400.0f)  //ROLL_PID输出max
-#define YAW_PID_OUTPUT_MAX    (400.0f)  //YAW_PID输出max
-
-#define PID_OUTPUT_MIN        (-400.0f) //PID输出最小值
-#define PID_OUTPUT_MAX        (400.0f)  //PID输出最大值
+//最大角速度限制
+#define PITCH_RATE_MAX_DPS    (270.0f)  //最大俯仰角速度
+#define ROLL_RATE_MAX_DPS     (270.0f)  //最大横滚角速度
+#define YAW_RATE_MAX_DPS      (30.0f)   //最大偏航角速度
 
 #define PPM_MIN_RIN_US        (1050U)   //电机怠速时的脉宽
 

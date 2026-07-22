@@ -3,7 +3,7 @@
 #include "pid.h"
 #include <stddef.h>
 
-void PID_Init(PID_Handle_t *pid, float kp, float ki, float kd, float outMin, float outMax)
+void PID_Init(PID_Handle_t *pid, float kp, float ki, float kd, float out_limt ,float integrator_limt,float derivativeFilterAlpha)
 {
     if (pid == NULL) return;
 
@@ -16,15 +16,13 @@ void PID_Init(PID_Handle_t *pid, float kp, float ki, float kd, float outMin, flo
     pid->prevMeasurement = 0.0f;
     pid->prevDerivative = 0.0f;
 
-    pid->outMin = outMin;
-    pid->outMax = outMax;
+    pid->outMin = -out_limt;
+    pid->outMax = out_limt;
 
-    pid->integratorMin = outMin;
-    pid->integratorMax = outMax;
-
-    pid->derivativeFilterAlpha = 1.0f; //默认不使用滤波，直接使用当前的导数值
+    pid->integratorMin = -integrator_limt;
+    pid->integratorMax = integrator_limt;
     
-    
+    pid->derivativeFilterAlpha = derivativeFilterAlpha;
 }
 
 void PID_Reset(PID_Handle_t *pid)

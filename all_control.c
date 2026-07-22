@@ -106,16 +106,16 @@ void AllControl_Init(void)
         Flash_LoadPID(&All_PID_Controler0);
     }
     else
-    {
+    {   
         //角度环PID参数
-        PID_Init(&All_PID_Controler0.Pitch_Angle_Control    , 1.00f, 0.00f, 0.00f, -PITCH_RATE_MAX_DPS      , PITCH_RATE_MAX_DPS    );
-        PID_Init(&All_PID_Controler0.Roll_Angle_Control     , 1.00f, 0.00f, 0.00f, -ROLL_RATE_MAX_DPS       , ROLL_RATE_MAX_DPS     );
-        PID_Init(&All_PID_Controler0.Yaw_Angle_Control      , 1.00f, 0.00f, 0.00f, -YAW_RATE_MAX_DPS        , YAW_RATE_MAX_DPS      );
+        PID_Init(&All_PID_Controler0.Pitch_Angle_Control, 1.00f, 0.00f, 0.00f, 300,  8, 0.9f);
+        PID_Init(&All_PID_Controler0.Roll_Angle_Control , 1.00f, 0.00f, 0.00f, 300,  8, 0.9f);
+        PID_Init(&All_PID_Controler0.Yaw_Angle_Control  , 1.00f, 0.00f, 0.00f, 300,  8, 0.9f);
 
         //角速度环PID参数
-        PID_Init(&All_PID_Controler0.Pitch_Gyro_Control     , 1.00f, 0.00f, 0.00f, -PITCH_PID_OUTPUT_MAX    , PITCH_PID_OUTPUT_MAX  );
-        PID_Init(&All_PID_Controler0.Roll_Gyro_Control      , 1.00f, 0.00f, 0.00f, -ROLL_PID_OUTPUT_MAX     , ROLL_PID_OUTPUT_MAX   );
-        PID_Init(&All_PID_Controler0.Yaw_Gyro_Control       , 1.00f, 0.00f, 0.00f, -YAW_PID_OUTPUT_MAX      , YAW_PID_OUTPUT_MAX    );
+        PID_Init(&All_PID_Controler0.Pitch_Gyro_Control , 1.00f, 0.00f, 0.00f, 500, 50, 0.9f);
+        PID_Init(&All_PID_Controler0.Roll_Gyro_Control  , 1.00f, 0.00f, 0.00f, 500, 50, 0.9f);
+        PID_Init(&All_PID_Controler0.Yaw_Gyro_Control   , 1.00f, 0.00f, 0.00f, 500, 50, 0.9f);
         
         Flash_SavePID(&All_PID_Controler0);
         
@@ -213,8 +213,6 @@ void TASK_ALLControl_Update(void)
                 All_PID_run_date0.yaw_target = all_data.attState.yawDeg;
             }
         
-            // 锁定时强制电机最小，并直接返回
-            ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_US, PPM_MIN_US, PPM_MIN_US);
             All_PID_run_date0.run_throttle = PPM_MIN_US;
             
         }
@@ -245,7 +243,6 @@ void TASK_ALLControl_Update(void)
                 PID_Reset(&All_PID_Controler0.Pitch_Gyro_Control);
                 PID_Reset(&All_PID_Controler0.Yaw_Gyro_Control);
                 All_PID_run_date0.yaw_target = all_data.attState.yawDeg;
-                ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_US, PPM_MIN_US, PPM_MIN_US);
                 All_PID_run_date0.run_throttle = PPM_MIN_US;
                 
             }
@@ -261,12 +258,12 @@ void TASK_ALLControl_Update(void)
     if (All_PID_run_date0.g_control_mode == 0)//角度环+角速度环
     {
         // 自稳：摇杆 -> 角度目标 -> 角速度目标
-        All_PID_run_date0.roll_set  = -MapPpmToFloat(ApplyPpmDeadband(ClampPulse(PPM_Databuf[0], PPM_MIN_US, PPM_MAX_US)), -ROLL_ANGLE_MAX_DEG, ROLL_ANGLE_MAX_DEG);
-        All_PID_run_date0.pitch_set = MapPpmToFloat(ApplyPpmDeadband(ClampPulse(PPM_Databuf[1], PPM_MIN_US, PPM_MAX_US)), -PITCH_ANGLE_MAX_DEG, PITCH_ANGLE_MAX_DEG);
+        All_PID_run_date0.roll_set  = -MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -ROLL_ANGLE_MAX_DEG, ROLL_ANGLE_MAX_DEG);
+        All_PID_run_date0.pitch_set = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), -PITCH_ANGLE_MAX_DEG, PITCH_ANGLE_MAX_DEG);
 
         // 偏航：摇杆给“角速度”，积分成角度目标(偏航保持)
         {
-            float yaw_rate_cmd = MapPpmToFloat(ApplyPpmDeadband(ClampPulse(PPM_Databuf[3], PPM_MIN_US, PPM_MAX_US)), -YAW_RATE_MAX_DPS, YAW_RATE_MAX_DPS);
+            float yaw_rate_cmd = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), -YAW_RATE_MAX_DPS, YAW_RATE_MAX_DPS);
             All_PID_run_date0.yaw_target += yaw_rate_cmd * CONTROL_DT_SEC;
         }
 
@@ -289,9 +286,9 @@ void TASK_ALLControl_Update(void)
     else if(All_PID_run_date0.g_control_mode == 1)// 仅角速度环
     {
         // 角速度：摇杆直接给角速度
-        All_PID_run_date0.roll_rate_set  = -MapPpmToFloat(ApplyPpmDeadband(ClampPulse(PPM_Databuf[0], PPM_MIN_US, PPM_MAX_US)), -ROLL_RATE_MAX_DPS, ROLL_RATE_MAX_DPS);
-        All_PID_run_date0.pitch_rate_set = MapPpmToFloat(ApplyPpmDeadband(ClampPulse(PPM_Databuf[1], PPM_MIN_US, PPM_MAX_US)), -PITCH_RATE_MAX_DPS, PITCH_RATE_MAX_DPS);
-        All_PID_run_date0.yaw_rate_set   = MapPpmToFloat(ApplyPpmDeadband(ClampPulse(PPM_Databuf[3], PPM_MIN_US, PPM_MAX_US)), -YAW_RATE_MAX_DPS, YAW_RATE_MAX_DPS);
+        All_PID_run_date0.roll_rate_set  = -MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -ROLL_RATE_MAX_DPS, ROLL_RATE_MAX_DPS);
+        All_PID_run_date0.pitch_rate_set = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), -PITCH_RATE_MAX_DPS, PITCH_RATE_MAX_DPS);
+        All_PID_run_date0.yaw_rate_set   = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), -YAW_RATE_MAX_DPS, YAW_RATE_MAX_DPS);
 
         // 角速度模式下保持 yaw_target 跟随当前 yaw，方便切回自稳不跳变
         All_PID_run_date0.yaw_target = all_data.attState.yawDeg;
@@ -304,10 +301,6 @@ void TASK_ALLControl_Update(void)
         All_PID_run_date0.pitch_out       = PID_Update(&All_PID_Controler0.Pitch_Gyro_Control, All_PID_run_date0.pitch_rate_set, all_data.BT_RF_Zoom_mpu_data0.gyro_x, CONTROL_DT_SEC);
         All_PID_run_date0.yaw_out         = PID_Update(&All_PID_Controler0.Yaw_Gyro_Control, All_PID_run_date0.yaw_rate_set, all_data.BT_RF_Zoom_mpu_data0.gyro_z, CONTROL_DT_SEC);
 
-        All_PID_run_date0.roll_out        = ClampFloat(All_PID_run_date0.roll_out, PID_OUTPUT_MIN, PID_OUTPUT_MAX);
-        All_PID_run_date0.pitch_out       = ClampFloat(All_PID_run_date0.pitch_out, PID_OUTPUT_MIN, PID_OUTPUT_MAX);
-        All_PID_run_date0.yaw_out         = ClampFloat(All_PID_run_date0.yaw_out, PID_OUTPUT_MIN, PID_OUTPUT_MAX);
-    
     
     if (All_PID_run_date0.ESC_lock_state == 1U) // 当前处于锁定状态
     {
