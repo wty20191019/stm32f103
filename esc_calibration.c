@@ -56,6 +56,7 @@ void ESC_Init(void)
 
 void ESC_CalibrateSequence(uint32_t max_hold_ms, uint32_t min_hold_ms)
 {
+    PWM_Init();
     ESC_SetAllUs(ESC_PULSE_MAX_US);
     systick_delay_ms(max_hold_ms);
 

@@ -119,7 +119,6 @@ void Init_all(void)
     PPM_Init();
     PC13_LED_init();
     
-    PWM_Init();
     if (ESC_AUTO_CALIBRATION != 0U)             //电调自动校准功能
     {
         ESC_CalibrateSequence(3000U, 2000U);    

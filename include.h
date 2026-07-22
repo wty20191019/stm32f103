@@ -14,7 +14,6 @@
 #include <stdbool.h>
 #include <stm32f10x_rcc.h>
 #include <stm32f10x_tim.h>
-#include <stm32f10x_tim.h>
 #include <stm32f10x_i2c.h>
 #include <stm32f10x_dma.h>
 #include <stm32f10x_gpio.h>

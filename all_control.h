@@ -3,7 +3,6 @@
 
 
 #include "pid.h"  //包含PID控制器的定义和函数声明  PID_Handle_t
-#include "pid.h"
 #include "tim2_ppm.h"
 #include "All_Data.h"
 #include <esc_calibration.h>
