@@ -3,7 +3,7 @@
 #include <string.h>
 
 /* 接收环形缓冲区 */
-static uint8_t rx_buffer[UART1_RX_DMA_BUF_SIZE];
+static uint8_t rx_buffer[UART1_RX_BUF_SIZE];
 static volatile uint16_t rx_head = 0; // 生产者（中断）写入位置
 static volatile uint16_t rx_tail = 0; // 消费者（应用）读取位置
 
@@ -13,7 +13,7 @@ static void USART1_Config(uint32_t baudrate);
 static void USART1_NVIC_Config(void); // 独立的中断配置函数
 
 /* 初始化 USART1（无 DMA） */
-void DMA_USART1_Init(uint32_t baudrate)
+void USART1_Init(uint32_t baudrate)
 {
     USART1_GPIO_Config();
     USART1_Config(baudrate);
@@ -82,7 +82,7 @@ void USART1_IRQHandler(void)
         uint8_t data = USART_ReceiveData(USART1);
 
         /* 将数据存入环形缓冲区（若未满） */
-        uint16_t next = (rx_head + 1) % UART1_RX_DMA_BUF_SIZE;
+        uint16_t next = (rx_head + 1) % UART1_RX_BUF_SIZE;
         if (next != rx_tail)   // 缓冲区未满
         {
             rx_buffer[rx_head] = data;
@@ -93,7 +93,7 @@ void USART1_IRQHandler(void)
 }
 
 /* 通过轮询发送指定长度数据（阻塞） */
-void DMA_USART1_Send(const uint8_t *data, uint16_t len)
+void USART1_Send(const uint8_t *data, uint16_t len)
 {
     for (uint16_t i = 0; i < len; i++)
     {
@@ -106,9 +106,9 @@ void DMA_USART1_Send(const uint8_t *data, uint16_t len)
 }
 
 /* 发送字符串 */
-void DMA_USART1_SendString(const char *str)
+void USART1_SendString(const char *str)
 {
-    DMA_USART1_Send((const uint8_t *)str, strlen(str));
+    USART1_Send((const uint8_t *)str, strlen(str));
 }
 
 
@@ -147,18 +147,18 @@ void USART1_SendInt(int value)
 
     buffer[i] = '\0'; // 字符串结束
 
-    DMA_USART1_SendString(buffer);
+    USART1_SendString(buffer);
 }
 
 /* 从接收缓冲区读取数据（非阻塞） */
-uint16_t DMA_USART1_Read(uint8_t *out, uint16_t maxLen)
+uint16_t USART1_Read(uint8_t *out, uint16_t maxLen)
 {
     uint16_t cnt = 0;
 
     while (cnt < maxLen && rx_tail != rx_head)
     {
         out[cnt++] = rx_buffer[rx_tail];
-        rx_tail = (rx_tail + 1) % UART1_RX_DMA_BUF_SIZE;
+        rx_tail = (rx_tail + 1) % UART1_RX_BUF_SIZE;
     }
 
     return cnt;

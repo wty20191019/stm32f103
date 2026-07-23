@@ -5,22 +5,22 @@
 
 
 /* 缓冲区大小 */
-#define UART1_RX_DMA_BUF_SIZE      256U
+#define UART1_RX_BUF_SIZE      256U
 #define UART1_PRINTF_BUF_SIZE      256U
 
 /* 初始化USART1的DMA功能（波特率可配置） */
-void DMA_USART1_Init(uint32_t baudrate);
+void USART1_Init(uint32_t baudrate);
 
 /* 通过DMA发送指定长度的数据（阻塞） */
-void DMA_USART1_Send(const uint8_t *data, uint16_t len);
+void USART1_Send(const uint8_t *data, uint16_t len);
 
 /* 通过DMA发送字符串 */
-void DMA_USART1_SendString(const char *str);
+void USART1_SendString(const char *str);
 
 // 通过USART1发送整数（阻塞） */
 void USART1_SendInt(int value);
 
 /* 从DMA接收缓冲区读取数据（非阻塞，返回实际读取字节数） */
-uint16_t DMA_USART1_Read(uint8_t *out, uint16_t maxLen);
+uint16_t USART1_Read(uint8_t *out, uint16_t maxLen);
 
 #endif /* __DMA_UART1_H */
