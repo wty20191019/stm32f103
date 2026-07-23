@@ -152,11 +152,10 @@ int main()
     
     //================================================================
     
- while (1)
-  {
-      Task_Uart1Echo_Process();
-      
-      __WFI(); // 进入低功耗等待中断模式，等待下一个中断触发
-  }
+     while (1)
+    {
+        Task_Uart1Echo_Process();
+        systick_delay_ms(50);
+    }
     
 }
