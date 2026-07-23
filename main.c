@@ -80,7 +80,7 @@ void Task_Uart1Echo_Process(void)
             ALL_Control_TunePidBySlider((uint32_t)sliderId, (float)(gain / 1000.0f));
         }
     }
-    //USART1_SendString("123,ABC\r\n");
+    USART1_SendString("123,ABC\r\n");
 }
 
 void NVIC_Config(void)
@@ -147,7 +147,6 @@ int main()
     //================================================================
     SCH_AddTask(Task_pm6500_Read        , IMU_TASK_PERIOD_MS    , 10);
     SCH_AddTask(TASK_ALLControl_Update  , IMU_TASK_PERIOD_MS    , 10);
-    SCH_AddTask(Task_Uart1Echo_Process  , 50                    , 13);
     SCH_AddTask(CheckAndSavePID         , 5000                  , 12);
     SCH_AddTask(PC13_LED_toggle         , 20                    , 14);
     
@@ -155,7 +154,9 @@ int main()
     
  while (1)
   {
+      Task_Uart1Echo_Process();
       
+      __WFI(); // 进入低功耗等待中断模式，等待下一个中断触发
   }
     
 }

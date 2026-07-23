@@ -5,8 +5,8 @@
 
 
 /* 缓冲区大小 */
-#define UART1_RX_BUF_SIZE      256U
-#define UART1_PRINTF_BUF_SIZE      256U
+#define UART1_RX_BUF_SIZE      1024
+#define UART1_PRINTF_BUF_SIZE  1024
 
 /* 初始化USART1的DMA功能（波特率可配置） */
 void USART1_Init(uint32_t baudrate);
