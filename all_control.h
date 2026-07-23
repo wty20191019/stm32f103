@@ -80,7 +80,10 @@ typedef struct
     float pitch_out;
     float roll_out;
     float yaw_out;
-    
+    float motor1;
+    float motor2;
+    float motor3;
+    float motor4;
     
 }All_PID_run_date;
 

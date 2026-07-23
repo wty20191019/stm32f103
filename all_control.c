@@ -25,7 +25,12 @@ All_PID_run_date All_PID_run_date0 = {
     .pitch_rate_set = 0.0f,//角速度设定值由角度PID输出得到
     .pitch_out = 0.0f,//俯仰角速度PID输出
     .roll_out = 0.0f, //横滚角速度PID输出
-    .yaw_out = 0.0f//偏航角速度PID输出
+    .yaw_out = 0.0f,//偏航角速度PID输出
+    .motor1 = 0.0f,//电机1输出
+    .motor2 = 0.0f,//电机2输出
+    .motor3 = 0.0f,//电机3输出
+    .motor4 = 0.0f,//电机4输出
+    
         
 };
 
@@ -308,17 +313,17 @@ void TASK_ALLControl_Update(void)
     }
     else // ESC_lock == 0U 当前处于解锁状态
     {
-        float motor1 = (float)All_PID_run_date0.run_throttle + All_PID_run_date0.pitch_out - All_PID_run_date0.roll_out + All_PID_run_date0.yaw_out;
-        float motor2 = (float)All_PID_run_date0.run_throttle - All_PID_run_date0.pitch_out - All_PID_run_date0.roll_out - All_PID_run_date0.yaw_out;
-        float motor3 = (float)All_PID_run_date0.run_throttle - All_PID_run_date0.pitch_out + All_PID_run_date0.roll_out + All_PID_run_date0.yaw_out;
-        float motor4 = (float)All_PID_run_date0.run_throttle + All_PID_run_date0.pitch_out + All_PID_run_date0.roll_out - All_PID_run_date0.yaw_out;
+        All_PID_run_date0.motor1 = (float)All_PID_run_date0.run_throttle + All_PID_run_date0.pitch_out - All_PID_run_date0.roll_out + All_PID_run_date0.yaw_out;
+        All_PID_run_date0.motor2 = (float)All_PID_run_date0.run_throttle - All_PID_run_date0.pitch_out - All_PID_run_date0.roll_out - All_PID_run_date0.yaw_out;
+        All_PID_run_date0.motor3 = (float)All_PID_run_date0.run_throttle - All_PID_run_date0.pitch_out + All_PID_run_date0.roll_out + All_PID_run_date0.yaw_out;
+        All_PID_run_date0.motor4 = (float)All_PID_run_date0.run_throttle + All_PID_run_date0.pitch_out + All_PID_run_date0.roll_out - All_PID_run_date0.yaw_out;
  
         ESC_SetChannelsUs
             (
-                ClampPulse((uint16_t)motor1, PPM_MIN_RIN_US, PPM_MAX_US),
-                ClampPulse((uint16_t)motor2, PPM_MIN_RIN_US, PPM_MAX_US),
-                ClampPulse((uint16_t)motor3, PPM_MIN_RIN_US, PPM_MAX_US),
-                ClampPulse((uint16_t)motor4, PPM_MIN_RIN_US, PPM_MAX_US)
+                ClampPulse((uint16_t)All_PID_run_date0.motor1, PPM_MIN_RIN_US, PPM_MAX_US),
+                ClampPulse((uint16_t)All_PID_run_date0.motor2, PPM_MIN_RIN_US, PPM_MAX_US),
+                ClampPulse((uint16_t)All_PID_run_date0.motor3, PPM_MIN_RIN_US, PPM_MAX_US),
+                ClampPulse((uint16_t)All_PID_run_date0.motor4, PPM_MIN_RIN_US, PPM_MAX_US)
             );
         
     }
