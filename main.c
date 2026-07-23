@@ -34,9 +34,9 @@
 void IMU_Init(void)
 {
     MPU6500_Init(); // 初始化MPU6500
-    MPU_Filter_Init(&mpu_all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 8.0f, 200); // 初始化滤波器组，采样频率 = 1000 / IMU_TASK_PERIOD_MS Hz，截止频率 ，预热次数
+    MPU_Filter_Init(&mpu_all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 20.0f, 200); // 初始化滤波器组，采样频率 = 1000 / IMU_TASK_PERIOD_MS Hz，截止频率 ，预热次数
     IMU_BiasCalib_Init(&mpu_all_data.imu_bias_calib); //初始化IMU偏置校准与跟踪
-    Attitude6Axis_Init(&mpu_all_data.attState, 2.0f, 0.005f); // 初始化姿态解算器
+    Attitude6Axis_Init(&mpu_all_data.attState, 1.5f, 0.01f); // 初始化姿态解算器
     
 }
 

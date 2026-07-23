@@ -164,7 +164,6 @@ void SetB4B5Float(void)
     GPIO_Init(GPIOB, &GPIO_InitStructure);
 }
 
-/* ========== MPU6500 初始化 ========== */
 uint8_t MPU6500_Init(void)
 {
     uint8_t id = 0;
@@ -172,42 +171,42 @@ uint8_t MPU6500_Init(void)
     SetB4B5Float();
     systick_delay_ms(20);
 
-    // 初始化软件 I2C
     I2C_Soft_Init();
     systick_delay_ms(10);
 
-    // 检查设备 ID
-    if (I2C_ReadReg(MPU6500_ADDR, 0x75, &id))
-        return 1;
-    if (id != 0x70 && id != 0x71)
-        return 1;
+    // 检查设备ID
+    if (I2C_ReadReg(MPU6500_ADDR, 0x75, &id)) return 1;
+    if (id != 0x70 && id != 0x71) return 1;
 
     // 复位设备
     I2C_WriteReg(MPU6500_ADDR, 0x6B, 0x80);
     systick_delay_ms(100);
 
-    // 唤醒并选择时钟源（X 轴陀螺仪 PLL）
+    // 唤醒并选择时钟源 (自动选择PLL)
     I2C_WriteReg(MPU6500_ADDR, 0x6B, 0x01);
     systick_delay_ms(10);
 
-    // 配置陀螺仪量程
-    uint8_t gyro_config = (MPU6500_GYRO_FS_SEL << 3) & 0x18;
+    // --- 陀螺仪配置 ---
+    // GYRO_CONFIG: [7:5]自检, [4:3]FS_SEL, [2]保留, [1:0]FCHOICE_B
+    uint8_t gyro_config = (MPU6500_GYRO_FS_SEL << 3) | (MPU6500_GYRO_FCHOICE_B & 0x03);
     I2C_WriteReg(MPU6500_ADDR, 0x1B, gyro_config);
 
-    // 配置加速度计量程
-    uint8_t accel_config = (MPU6500_ACCEL_FS_SEL << 3) & 0x18;
+    // CONFIG: [7]保留, [6]FIFO_MODE, [5:3]EXT_SYNC, [2:0]DLPF_CFG
+    I2C_WriteReg(MPU6500_ADDR, 0x1A, MPU6500_GYRO_DLPF_CFG & 0x07);
+
+    // --- 加速度计配置 ---
+    // ACCEL_CONFIG: [7:5]自检, [4:3]FS_SEL, [2:0]保留
+    uint8_t accel_config = (MPU6500_ACCEL_FS_SEL << 3);
     I2C_WriteReg(MPU6500_ADDR, 0x1C, accel_config);
 
-    // 配置陀螺仪 DLPF
-    I2C_WriteReg(MPU6500_ADDR, 0x1A, MPU6500_DLPF_CFG & 0x07);
+    // ACCEL_CONFIG_2: [7:4]保留, [3]ACCEL_FCHOICE_B, [2:0]A_DLPF_CFG
+    uint8_t accel2_cfg = ((MPU6500_ACCEL_FCHOICE_B & 0x01) << 3) | (MPU6500_ACCEL_DLPF_CFG & 0x07);
+    I2C_WriteReg(MPU6500_ADDR, 0x1D, accel2_cfg);
 
-    // 配置加速度计 DLPF（与陀螺仪一致）
-    I2C_WriteReg(MPU6500_ADDR, 0x1D, MPU6500_DLPF_CFG & 0x07);
-
-    // 配置采样率分频器
+    // --- 采样率分频器 ---
     I2C_WriteReg(MPU6500_ADDR, 0x19, MPU6500_SMPLRT_DIV);
 
-    // 再次确保不进入休眠
+    // 确认不处于休眠
     I2C_WriteReg(MPU6500_ADDR, 0x6B, 0x01);
 
     return 0;
