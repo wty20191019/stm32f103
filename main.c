@@ -15,14 +15,13 @@
 #include <esc_calibration.h>
 #include "pid.h"
 #include <all_control.h>
-#include "All_Data.h"
+#include "mpu_All_Data.h"
 #include <flash_pid.h>
 
 
-//          all_data
+//          mpu_all_data
 //          All_PID_Controler0
 //          All_PID_run_date0
-
 //          PPM_Databuf
 //          USE_Flash_PID_Parameter
 
@@ -35,22 +34,22 @@
 void IMU_Init(void)
 {
     MPU6500_Init(); // 初始化MPU6500
-    MPU_Filter_Init(&all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 8.0f, 200); // 初始化滤波器组，采样频率 = 1000 / IMU_TASK_PERIOD_MS Hz，截止频率 ，预热次数
-    IMU_BiasCalib_Init(&all_data.imu_bias_calib); //初始化IMU偏置校准与跟踪
-    Attitude6Axis_Init(&all_data.attState, 2.0f, 0.005f); // 初始化姿态解算器
+    MPU_Filter_Init(&mpu_all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 8.0f, 200); // 初始化滤波器组，采样频率 = 1000 / IMU_TASK_PERIOD_MS Hz，截止频率 ，预热次数
+    IMU_BiasCalib_Init(&mpu_all_data.imu_bias_calib); //初始化IMU偏置校准与跟踪
+    Attitude6Axis_Init(&mpu_all_data.attState, 2.0f, 0.005f); // 初始化姿态解算器
     
 }
 
 void Task_pm6500_Read(void)
 {
-    MPU6500_ReadAll(&all_data.mpu_data0); // 读取原始数据
+    MPU6500_ReadAll(&mpu_all_data.mpu_data0); // 读取原始数据
     
-    MPU6500_ConvertToPhysical(&all_data.mpu_data0, &all_data.Zoom_mpu_data0); // 转换为物理量
+    MPU6500_ConvertToPhysical(&mpu_all_data.mpu_data0, &mpu_all_data.Zoom_mpu_data0); // 转换为物理量
     
-    MPU_Filter_ProcessEx(&all_data.Zoom_mpu_data0, &all_data.RF_Zoom_mpu_data0, &all_data.mpu_filter); // 滤波处理
-    IMU_BiasCalib_Update(&all_data.imu_bias_calib, &all_data.RF_Zoom_mpu_data0, &all_data.BT_RF_Zoom_mpu_data0); // 偏置校准与跟踪
+    MPU_Filter_ProcessEx(&mpu_all_data.Zoom_mpu_data0, &mpu_all_data.RF_Zoom_mpu_data0, &mpu_all_data.mpu_filter); // 滤波处理
+    IMU_BiasCalib_Update(&mpu_all_data.imu_bias_calib, &mpu_all_data.RF_Zoom_mpu_data0, &mpu_all_data.BT_RF_Zoom_mpu_data0); // 偏置校准与跟踪
     
-    Attitude6Axis_Update(&all_data.attState, &all_data.BT_RF_Zoom_mpu_data0, IMU_TASK_PERIOD_MS * 0.001f); // 姿态解算
+    Attitude6Axis_Update(&mpu_all_data.attState, &mpu_all_data.BT_RF_Zoom_mpu_data0, IMU_TASK_PERIOD_MS * 0.001f); // 姿态解算
     
 }   
 
@@ -63,14 +62,14 @@ void Task_Uart1Echo_Process(void)
     uint16_t len;
 
     // 循环读取，直到缓冲区中没有新数据为止（防止多条命令堆积）
-    while ((len = DMA_USART1_Read(recvBuf, sizeof(recvBuf) - 1)) > 0)
+    while ((len = USART1_Read(recvBuf, sizeof(recvBuf) - 1)) > 0)
     {
         recvBuf[len] = '\0'; // 确保字符串结束
 
         // ---------- 回发（echo）----------
-        DMA_USART1_SendString("Echo: ");
-        DMA_USART1_Send(recvBuf, len);
-        DMA_USART1_SendString("\r\n");
+        USART1_SendString("Echo: ");
+        USART1_Send(recvBuf, len);
+        USART1_SendString("\r\n");
 
         // ---------- 解析命令 ----------
         int sliderId, gain;
@@ -81,7 +80,7 @@ void Task_Uart1Echo_Process(void)
             ALL_Control_TunePidBySlider((uint32_t)sliderId, (float)(gain / 1000.0f));
         }
     }
-    //DMA_USART1_SendString("123,ABC\r\n");
+    //USART1_SendString("123,ABC\r\n");
 }
 
 void NVIC_Config(void)
@@ -131,7 +130,7 @@ void Init_all(void)
         ESC_Init();
     }
     
-    DMA_USART1_Init(115200);
+    USART1_Init(115200);
     systick_delay_ms(200);
     IMU_Init();
     systick_delay_ms(200);
@@ -148,7 +147,7 @@ int main()
     //================================================================
     SCH_AddTask(Task_pm6500_Read        , IMU_TASK_PERIOD_MS    , 10);
     SCH_AddTask(TASK_ALLControl_Update  , IMU_TASK_PERIOD_MS    , 10);
-    SCH_AddTask(Task_Uart1Echo_Process  , 5000                    , 13);
+    SCH_AddTask(Task_Uart1Echo_Process  , 50                    , 13);
     SCH_AddTask(CheckAndSavePID         , 5000                  , 12);
     SCH_AddTask(PC13_LED_toggle         , 20                    , 14);
     

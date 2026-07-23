@@ -70,7 +70,7 @@
   <ItemGroup />
   <ItemGroup>
     <ClCompile Include="all_control.c" />
-    <ClCompile Include="All_Data.c" />
+    <ClCompile Include="mpu_All_Data.c" />
     <ClCompile Include="attitude6axis.c" />
     <ClCompile Include="esc_calibration.c" />
     <ClCompile Include="flash_pid.c" />
@@ -88,7 +88,7 @@
     <ClCompile Include="tim1_scheduler.c" />
     <ClCompile Include="tim2_ppm.c" />
     <ClInclude Include="all_control.h" />
-    <ClInclude Include="All_Data.h" />
+    <ClInclude Include="mpu_All_Data.h" />
     <ClInclude Include="attitude6axis.h" />
     <ClInclude Include="esc_calibration.h" />
     <ClInclude Include="flash_pid.h" />

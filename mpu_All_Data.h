@@ -20,8 +20,8 @@ typedef struct
 
     Attitude6AxisState attState; // 姿态解算状态
     
-}All_Data;
+}mpu_All_Data;
 
-extern All_Data all_data;
+extern mpu_All_Data mpu_all_data;
 
 #endif 
