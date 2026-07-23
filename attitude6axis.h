@@ -26,7 +26,7 @@ void Attitude6Axis_Reset(Attitude6AxisState *state);
 /* 新接口：直接使用 MPU6500_Data_t（物理单位：g, °/s） */
 // 6轴姿态更新函数
 void Attitude6Axis_Update(Attitude6AxisState *state,
-    const MPU6500_Data_t *data,
+    const MPU_Data_t *data,
     float dtSec);
 
 

@@ -35,10 +35,9 @@ typedef struct {
     float  gyro_y;
     float  gyro_z;
     float  temperature;
-} MPU6500_Data_t;
+} MPU_Data_t;
 
 /* 函数声明 */
 uint8_t MPU6500_Init(void);
-uint8_t MPU6500_ReadAll(MPU6500_Data_t *data);
-
+uint8_t MPU6500_ReadAll(MPU_Data_t *data);
 #endif /* __MPU6500_H */

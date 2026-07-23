@@ -43,7 +43,7 @@ void Attitude6Axis_Init(Attitude6AxisState *state, float kp, float ki)
 
 // 6轴姿态更新函数
 void Attitude6Axis_Update(Attitude6AxisState *state,
-    const MPU6500_Data_t *data,
+    const MPU_Data_t *data,
     float dtSec)
 {
     float q0, q1, q2, q3;

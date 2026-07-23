@@ -13,7 +13,7 @@ typedef struct {
     float calib_gyro_sum[3]; /* 校准期间陀螺仪累计 */
     uint16_t calib_sample_cnt;
 
-    MPU6500_Data_t prev_input; /* 上一帧输入，用于静止检测 */
+    MPU_Data_t prev_input; /* 上一帧输入，用于静止检测 */
     uint8_t calib_phase; /* 0: 正在校准, 1: 校准完成并跟踪 */
 } IMU_BiasCalibState;
 
@@ -27,8 +27,8 @@ void IMU_BiasCalib_Init(IMU_BiasCalibState *state);
  * @param output : 输出的偏置补偿后数据（可与 input 同址）
  */
 void IMU_BiasCalib_Update(IMU_BiasCalibState *state,
-    const MPU6500_Data_t *input,
-    MPU6500_Data_t *output);
+    const MPU_Data_t *input,
+    MPU_Data_t *output);
 
 /* 获取校准是否完成 */
 uint8_t IMU_BiasCalib_IsDone(const IMU_BiasCalibState *state);

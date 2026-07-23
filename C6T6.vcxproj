@@ -77,7 +77,7 @@
     <ClCompile Include="imu_bias_calib.c" />
     <ClCompile Include="mpu_zoom.c" />
     <ClCompile Include="mpu6500.c" />
-    <ClCompile Include="mpu6500_filter.c" />
+    <ClCompile Include="mpu_filter.c" />
     <ClCompile Include="pid.c" />
     <ClCompile Include="systick_delay.c" />
     <ClCompile Include="uart1.c" />
@@ -95,7 +95,7 @@
     <ClInclude Include="imu_bias_calib.h" />
     <ClInclude Include="IMU_FilterPortable.h" />
     <ClInclude Include="mpu6500.h" />
-    <ClInclude Include="mpu6500_filter.h" />
+    <ClInclude Include="mpu_filter.h" />
     <ClInclude Include="mpu_zoom.h" />
     <ClInclude Include="pid.h" />
     <ClInclude Include="systick_delay.h" />

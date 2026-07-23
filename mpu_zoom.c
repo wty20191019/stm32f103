@@ -6,7 +6,7 @@
 #define MPU6500_TEMP_LSB_PER_DEG  333.87f
 
 
-void MPU6500_ConvertToPhysical(const MPU6500_Data_t *raw, MPU6500_Data_t *phy)
+void MPU6500_ConvertToPhysical(const MPU_Data_t *raw, MPU_Data_t *phy)
 {
     // 加速度：phy = raw / LSB_per_g
     phy->accel_x = raw->accel_x / MPU6500_ACC_LSB_PER_G;

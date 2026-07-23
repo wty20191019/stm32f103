@@ -75,7 +75,7 @@
     <ClCompile Include="mpu6500.c">
       <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
-    <ClCompile Include="mpu6500_filter.c">
+    <ClCompile Include="mpu_filter.c">
       <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
     <ClCompile Include="uart1.c">
@@ -301,7 +301,7 @@
     <ClInclude Include="IMU_FilterPortable.h">
       <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
-    <ClInclude Include="mpu6500_filter.h">
+    <ClInclude Include="mpu_filter.h">
       <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
     <ClInclude Include="mpu6500.h">

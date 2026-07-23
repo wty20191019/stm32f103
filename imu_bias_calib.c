@@ -33,8 +33,8 @@ uint8_t IMU_BiasCalib_IsDone(const IMU_BiasCalibState *state)
 }
 
 void IMU_BiasCalib_Update(IMU_BiasCalibState *state,
-    const MPU6500_Data_t *input,
-    MPU6500_Data_t *output)
+    const MPU_Data_t *input,
+    MPU_Data_t *output)
 {
     if (state->calib_phase == 0) {
         /* ---------- 陀螺仪偏置校准 + 加速度计偏置校准 ---------- */

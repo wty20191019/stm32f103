@@ -214,7 +214,7 @@ uint8_t MPU6500_Init(void)
 }
 
 /* ========== 读取所有传感器数据 ========== */
-uint8_t MPU6500_ReadAll(MPU6500_Data_t *data)
+uint8_t MPU6500_ReadAll(MPU_Data_t *data)
 {
     uint8_t buf[14];
 

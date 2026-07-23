@@ -1,7 +1,7 @@
-#include "mpu6500_filter.h"
+#include "mpu_filter.h"
 #include <IMU_FilterPortable.h>
 
-void MPU6500_Filter_Init(MPU6500_FilterGroup *filter,
+void MPU_Filter_Init(MPU_FilterGroup *filter,
     float sample_hz,
     float cutoff_hz,
     uint16_t warmup_limit)
@@ -18,9 +18,9 @@ void MPU6500_Filter_Init(MPU6500_FilterGroup *filter,
     }
 }
 
-void MPU6500_Filter_ProcessEx(const MPU6500_Data_t *input,
-    MPU6500_Data_t *output,
-    MPU6500_FilterGroup *filter)
+void MPU_Filter_ProcessEx(const MPU_Data_t *input,
+    MPU_Data_t *output,
+    MPU_FilterGroup *filter)
 {
     // 对每个轴分别滤波，结果写入 output
     output->accel_x = IMU_FilterPortable_Process(input->accel_x,
