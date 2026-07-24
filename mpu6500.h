@@ -35,8 +35,8 @@
 // ---------- 采样率分频 ----------
 // 最终输出速率 = 内部采样率 / (1 + SMPLRT_DIV)
 // 当 DLPF_CFG=1~6 时内部采样率为1kHz; DLPF_CFG=0或7时为8kHz
-// 这里设为4，得到 1000/(1+4)=200Hz (前提是内部采样率1kHz)
-#define MPU6500_SMPLRT_DIV      4   // 输出200Hz
+// 这里设为4，得到 1000/(0+1)=1000Hz (前提是内部采样率1kHz)
+#define MPU6500_SMPLRT_DIV      0   // 输出1000Hz
 
 /* 数据结构体 */
 typedef struct {

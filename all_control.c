@@ -113,14 +113,14 @@ void AllControl_Init(void)
     else
     {   
         //角度环PID参数
-        PID_Init(&All_PID_Controler0.Pitch_Angle_Control, 1.00f, 0.00f, 0.00f, 300,  8, 0.9f);
-        PID_Init(&All_PID_Controler0.Roll_Angle_Control , 1.00f, 0.00f, 0.00f, 300,  8, 0.9f);
-        PID_Init(&All_PID_Controler0.Yaw_Angle_Control  , 1.00f, 0.00f, 0.00f, 300,  8, 0.9f);
+        PID_Init(&All_PID_Controler0.Pitch_Angle_Control, 5.00f, 0.00f, 0.00f, 400,  8, 0.9f);
+        PID_Init(&All_PID_Controler0.Roll_Angle_Control , 5.00f, 0.00f, 0.00f, 400,  8, 0.9f);
+        PID_Init(&All_PID_Controler0.Yaw_Angle_Control  , 1.00f, 0.00f, 0.00f, 400,  8, 0.9f);
 
         //角速度环PID参数
-        PID_Init(&All_PID_Controler0.Pitch_Gyro_Control , 1.00f, 0.00f, 0.00f, 500, 50, 0.9f);
-        PID_Init(&All_PID_Controler0.Roll_Gyro_Control  , 1.00f, 0.00f, 0.00f, 500, 50, 0.9f);
-        PID_Init(&All_PID_Controler0.Yaw_Gyro_Control   , 1.00f, 0.00f, 0.00f, 500, 50, 0.9f);
+        PID_Init(&All_PID_Controler0.Pitch_Gyro_Control , 1.00f, 0.11f, 0.18f, 300, 50, 0.9f);
+        PID_Init(&All_PID_Controler0.Roll_Gyro_Control  , 1.00f, 0.11f, 0.18f, 300, 50, 0.9f);
+        PID_Init(&All_PID_Controler0.Yaw_Gyro_Control   , 1.00f, 0.00f, 0.00f, 300, 50, 0.9f);
         
         Flash_SavePID(&All_PID_Controler0);
         

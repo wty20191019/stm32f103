@@ -16,12 +16,14 @@ typedef struct {
  * 初始化所有滤波器
  * @param filter      : 滤波器组指针
  * @param sample_hz   : 采样频率 (Hz)，例如 100.0f
- * @param cutoff_hz   : 截止频率 (Hz)，例如 20.0f
+ * @param acc_cutoff_hz   : 加速度截止频率 (Hz)，例如 20.0f
+ * @param gyro_cutoff_hz   : 角速度截止频率 (Hz)，例如 30.0f
  * @param warmup_limit: 预热次数，滤波开始前直接输出原始值的次数
  */
 void MPU_Filter_Init(MPU_FilterGroup *filter,
     float sample_hz,
-    float cutoff_hz,
+    float acc_cutoff_hz,
+    float gyro_cutoff_hz,
     uint16_t warmup_limit);
 
 /*

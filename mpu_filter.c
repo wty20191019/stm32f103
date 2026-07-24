@@ -3,18 +3,19 @@
 
 void MPU_Filter_Init(MPU_FilterGroup *filter,
     float sample_hz,
-    float cutoff_hz,
+    float acc_cutoff_hz,
+    float gyro_cutoff_hz,
     uint16_t warmup_limit)
 {
     for (int i = 0; i < 3; i++)
     {
         // 初始化加速度轴
         IMU_FilterPortable_Init(&filter->accel_state[i], warmup_limit);
-        IMU_FilterPortable_DesignLP2(sample_hz, cutoff_hz, &filter->accel_coeff[i]);
+        IMU_FilterPortable_DesignLP2(sample_hz, acc_cutoff_hz, &filter->accel_coeff[i]);
 
         // 初始化角速度轴
         IMU_FilterPortable_Init(&filter->gyro_state[i], warmup_limit);
-        IMU_FilterPortable_DesignLP2(sample_hz, cutoff_hz, &filter->gyro_coeff[i]);
+        IMU_FilterPortable_DesignLP2(sample_hz, gyro_cutoff_hz, &filter->gyro_coeff[i]);
     }
 }
 

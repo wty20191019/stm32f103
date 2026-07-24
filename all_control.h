@@ -10,14 +10,14 @@
 
 
 
-#define USE_Flash_PID_Parameter  (1) // 1:使用Flash中保存的PID参数，0:使用代码中定义的默认PID参数
+#define USE_Flash_PID_Parameter  (0) // 1:使用Flash中保存的PID参数，0:使用代码中定义的默认PID参数
 
 
 #define CONTROL_DT_SEC        (0.005f)  //控制循环的时间间隔
 
 //最大角度限制，单位度
-#define ROLL_ANGLE_MAX_DEG    (10.0f)   //最大横滚角度，单位度
-#define PITCH_ANGLE_MAX_DEG   (10.0f)   //最大俯仰角度，单位度
+#define ROLL_ANGLE_MAX_DEG    (30.0f)   //最大横滚角度，单位度
+#define PITCH_ANGLE_MAX_DEG   (30.0f)   //最大俯仰角度，单位度
 
 //最大角速度限制
 #define PITCH_RATE_MAX_DPS    (270.0f)  //最大俯仰角速度
