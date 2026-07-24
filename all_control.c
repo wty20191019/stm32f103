@@ -263,15 +263,17 @@ void TASK_ALLControl_Update(void)
     if (All_PID_run_date0.g_control_mode == 0)//角度环+角速度环
     {
         // 自稳：摇杆 -> 角度目标 -> 角速度目标
-        All_PID_run_date0.roll_set  = -MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -ROLL_ANGLE_MAX_DEG, ROLL_ANGLE_MAX_DEG);
+        All_PID_run_date0.roll_set  = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -ROLL_ANGLE_MAX_DEG, ROLL_ANGLE_MAX_DEG);
         All_PID_run_date0.pitch_set = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), -PITCH_ANGLE_MAX_DEG, PITCH_ANGLE_MAX_DEG);
 
         // 偏航：摇杆给“角速度”，积分成角度目标(偏航保持)
+        
+        float yaw_rate_cmd = - MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), -YAW_RATE_MAX_DPS, YAW_RATE_MAX_DPS);
+        if (fabsf(yaw_rate_cmd) > 2.0f)
         {
-            float yaw_rate_cmd = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), -YAW_RATE_MAX_DPS, YAW_RATE_MAX_DPS);
             All_PID_run_date0.yaw_target += yaw_rate_cmd * CONTROL_DT_SEC;
         }
-
+        
         All_PID_run_date0.yaw_error = All_PID_run_date0.yaw_target - mpu_all_data.attState.yawDeg;
         if (All_PID_run_date0.yaw_error > 180.0f)
         {
@@ -281,7 +283,7 @@ void TASK_ALLControl_Update(void)
         {
             All_PID_run_date0.yaw_target += 360.0f;
         }
-
+        
         // 角度 PID 计算得到角速度设定值
         All_PID_run_date0.roll_rate_set  = PID_Update(&All_PID_Controler0.Roll_Angle_Control, All_PID_run_date0.roll_set, mpu_all_data.attState.rollDeg, CONTROL_DT_SEC);
         All_PID_run_date0.pitch_rate_set = PID_Update(&All_PID_Controler0.Pitch_Angle_Control, All_PID_run_date0.pitch_set, mpu_all_data.attState.pitchDeg, CONTROL_DT_SEC);
@@ -291,9 +293,9 @@ void TASK_ALLControl_Update(void)
     else if(All_PID_run_date0.g_control_mode == 1)// 仅角速度环
     {
         // 角速度：摇杆直接给角速度
-        All_PID_run_date0.roll_rate_set  = -MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -ROLL_RATE_MAX_DPS, ROLL_RATE_MAX_DPS);
+        All_PID_run_date0.roll_rate_set  = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -ROLL_RATE_MAX_DPS, ROLL_RATE_MAX_DPS);
         All_PID_run_date0.pitch_rate_set = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), -PITCH_RATE_MAX_DPS, PITCH_RATE_MAX_DPS);
-        All_PID_run_date0.yaw_rate_set   = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), -YAW_RATE_MAX_DPS, YAW_RATE_MAX_DPS);
+        All_PID_run_date0.yaw_rate_set   = - MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), -YAW_RATE_MAX_DPS, YAW_RATE_MAX_DPS);
 
         // 角速度模式下保持 yaw_target 跟随当前 yaw，方便切回自稳不跳变
         All_PID_run_date0.yaw_target = mpu_all_data.attState.yawDeg;
@@ -313,10 +315,10 @@ void TASK_ALLControl_Update(void)
     }
     else // ESC_lock == 0U 当前处于解锁状态
     {
-        All_PID_run_date0.motor1 = (float)All_PID_run_date0.run_throttle + All_PID_run_date0.pitch_out - All_PID_run_date0.roll_out + All_PID_run_date0.yaw_out;
-        All_PID_run_date0.motor2 = (float)All_PID_run_date0.run_throttle - All_PID_run_date0.pitch_out - All_PID_run_date0.roll_out - All_PID_run_date0.yaw_out;
-        All_PID_run_date0.motor3 = (float)All_PID_run_date0.run_throttle - All_PID_run_date0.pitch_out + All_PID_run_date0.roll_out + All_PID_run_date0.yaw_out;
-        All_PID_run_date0.motor4 = (float)All_PID_run_date0.run_throttle + All_PID_run_date0.pitch_out + All_PID_run_date0.roll_out - All_PID_run_date0.yaw_out;
+        All_PID_run_date0.motor1 = (float)All_PID_run_date0.run_throttle + All_PID_run_date0.pitch_out - All_PID_run_date0.roll_out - All_PID_run_date0.yaw_out;
+        All_PID_run_date0.motor2 = (float)All_PID_run_date0.run_throttle - All_PID_run_date0.pitch_out - All_PID_run_date0.roll_out + All_PID_run_date0.yaw_out;
+        All_PID_run_date0.motor3 = (float)All_PID_run_date0.run_throttle - All_PID_run_date0.pitch_out + All_PID_run_date0.roll_out - All_PID_run_date0.yaw_out;
+        All_PID_run_date0.motor4 = (float)All_PID_run_date0.run_throttle + All_PID_run_date0.pitch_out + All_PID_run_date0.roll_out + All_PID_run_date0.yaw_out;
  
         ESC_SetChannelsUs
             (

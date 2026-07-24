@@ -3,8 +3,6 @@
 #include "tim1_scheduler.h"
 #include <systick_delay.h>
 
-#define ESC_PULSE_MIN_US            (1000U)     //1000U对应1ms，电调常用的最小有效脉宽值，单位微秒
-#define ESC_PULSE_MAX_US            (2000U)     //2000U对应2ms，电调常用的最大有效脉宽值，单位微秒
 
 static uint16_t ESC_ClampPulse(uint16_t pulse_us)  //将输入的脉宽值限制在ESC支持的范围内，并且不超过PWM定时器的ARR值
 {

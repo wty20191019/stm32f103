@@ -124,6 +124,13 @@ void Init_all(void)
     if (ESC_AUTO_CALIBRATION != 0U)             //电调自动校准功能
     {
         ESC_CalibrateSequence(3000U, 2000U);    
+        systick_delay_ms(2000);
+        ESC_SetChannelsUs(PPM_MIN_RIN_US, PPM_MIN_US, PPM_MIN_US, PPM_MIN_US); systick_delay_ms(2000);
+        ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_RIN_US, PPM_MIN_US, PPM_MIN_US); systick_delay_ms(2000);
+        ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_US, PPM_MIN_RIN_US, PPM_MIN_US); systick_delay_ms(2000);
+        ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_US, PPM_MIN_US, PPM_MIN_RIN_US); systick_delay_ms(2000);
+        
+        ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_US, PPM_MIN_US, PPM_MIN_US);
     }
     else
     {

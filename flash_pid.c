@@ -94,26 +94,27 @@ void Flash_LoadPID(All_PID_Controler *pid)
  * @param  sliderId : 滑块编号 1~18
  * @param  value    : 新参数值
  */
+
+// pitch ↔ roll 对称 PID 同步
 void ALL_Control_TunePidBySlider(uint32_t sliderId, float value)
 {
     PID_Handle_t *pid_list[] = {
-        &All_PID_Controler0.Pitch_Angle_Control,
-        &All_PID_Controler0.Pitch_Gyro_Control,
-        &All_PID_Controler0.Roll_Angle_Control,
-        &All_PID_Controler0.Roll_Gyro_Control,
-        &All_PID_Controler0.Yaw_Angle_Control,
-        &All_PID_Controler0.Yaw_Gyro_Control
+        &All_PID_Controler0.Pitch_Angle_Control, // 0
+        &All_PID_Controler0.Pitch_Gyro_Control, // 1
+        &All_PID_Controler0.Roll_Angle_Control, // 2
+        &All_PID_Controler0.Roll_Gyro_Control, // 3
+        &All_PID_Controler0.Yaw_Angle_Control, // 4
+        &All_PID_Controler0.Yaw_Gyro_Control       // 5
     };
 
-    // 检查范围：1~18
+    // 滑块 ID 范围检查（1 ~ SLIDER_COUNT-1）
     if (sliderId < 1 || sliderId >= SLIDER_COUNT) return;
 
-    // 转换为内部索引（0~17）
     uint32_t index = sliderId - 1;
-
     int pid_index = index / 3; // 0~5
-    int param_index = index % 3; // 0:kp, 1:ki, 2:kd
+    int param_index = index % 3; // 0:Kp, 1:Ki, 2:Kd
 
+    // ---------- 1. 设置当前 PID 的参数 ----------
     switch (param_index)
     {
     case 0: pid_list[pid_index]->kp = value; break;
@@ -121,7 +122,56 @@ void ALL_Control_TunePidBySlider(uint32_t sliderId, float value)
     case 2: pid_list[pid_index]->kd = value; break;
     default: break;
     }
+
+    // ---------- 2. 同步 pitch ↔ roll（对称 PID） ----------
+    int sym_index = -1;
+    if (pid_index == 0)      sym_index = 2; // Pitch_Angle  ↔ Roll_Angle
+    else if(pid_index == 1) sym_index = 3; // Pitch_Gyro   ↔ Roll_Gyro
+    else if(pid_index == 2) sym_index = 0; // Roll_Angle   ↔ Pitch_Angle
+    else if(pid_index == 3) sym_index = 1; // Roll_Gyro    ↔ Pitch_Gyro
+    // Yaw (index 4,5) 不做同步
+
+    if (sym_index != -1)
+    {
+        switch (param_index)
+        {
+        case 0: pid_list[sym_index]->kp = value; break;
+        case 1: pid_list[sym_index]->ki = value; break;
+        case 2: pid_list[sym_index]->kd = value; break;
+        default: break;
+        }
+    }
 }
+
+
+//void ALL_Control_TunePidBySlider(uint32_t sliderId, float value)
+//{
+//    PID_Handle_t *pid_list[] = {
+//        &All_PID_Controler0.Pitch_Angle_Control,
+//        &All_PID_Controler0.Pitch_Gyro_Control,
+//        &All_PID_Controler0.Roll_Angle_Control,
+//        &All_PID_Controler0.Roll_Gyro_Control,
+//        &All_PID_Controler0.Yaw_Angle_Control,
+//        &All_PID_Controler0.Yaw_Gyro_Control
+//    };
+//
+//    // 检查范围：1~18
+//    if (sliderId < 1 || sliderId >= SLIDER_COUNT) return;
+//
+//    // 转换为内部索引（0~17）
+//    uint32_t index = sliderId - 1;
+//
+//    int pid_index = index / 3; // 0~5
+//    int param_index = index % 3; // 0:kp, 1:ki, 2:kd
+//
+//    switch (param_index)
+//    {
+//    case 0: pid_list[pid_index]->kp = value; break;
+//    case 1: pid_list[pid_index]->ki = value; break;
+//    case 2: pid_list[pid_index]->kd = value; break;
+//    default: break;
+//    }
+//}
 
 
 
