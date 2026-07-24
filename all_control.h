@@ -10,7 +10,7 @@
 
 
 
-#define USE_Flash_PID_Parameter  (0) // 1:使用Flash中保存的PID参数，0:使用代码中定义的默认PID参数
+#define USE_Flash_PID_Parameter  (1) // 1:使用Flash中保存的PID参数，0:使用代码中定义的默认PID参数
 
 
 #define CONTROL_DT_SEC        (0.005f)  //控制循环的时间间隔
