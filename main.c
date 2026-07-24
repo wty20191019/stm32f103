@@ -138,9 +138,9 @@ void Init_all(void)
     }
     
     USART1_Init(115200);
-    systick_delay_ms(2000);
-    IMU_Init();
-    systick_delay_ms(2000);
+    systick_delay_ms(2000);PC13_LED_toggle();
+    IMU_Init();;
+    systick_delay_ms(2000);PC13_LED_toggle();
     Flash_Init();
 }
 
