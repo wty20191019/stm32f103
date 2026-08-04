@@ -70,10 +70,10 @@
   <ItemGroup />
   <ItemGroup>
     <ClCompile Include="all_control.c" />
+    <ClCompile Include="Motor.c" />
     <ClCompile Include="mpu6050.c" />
     <ClCompile Include="mpu_All_Data.c" />
     <ClCompile Include="attitude6axis.c" />
-    <ClCompile Include="esc_calibration.c" />
     <ClCompile Include="flash_pid.c" />
     <ClCompile Include="imu_bias_calib.c" />
     <ClCompile Include="mpu_filter.c" />
@@ -87,10 +87,10 @@
     <ClCompile Include="tim1_scheduler.c" />
     <ClCompile Include="tim2_ppm.c" />
     <ClInclude Include="all_control.h" />
+    <ClInclude Include="Motor.h" />
     <ClInclude Include="mpu6050.h" />
     <ClInclude Include="mpu_All_Data.h" />
     <ClInclude Include="attitude6axis.h" />
-    <ClInclude Include="esc_calibration.h" />
     <ClInclude Include="flash_pid.h" />
     <ClInclude Include="imu_bias_calib.h" />
     <ClInclude Include="IMU_FilterPortable.h" />

@@ -55,14 +55,11 @@
     <Filter Include="Source files\uesr\mpu\mpu_all_data">
       <UniqueIdentifier>{5d8daecf-6add-4d79-af18-1834f5af376e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source files\uesr\All_Control\esc_calibration">
-      <UniqueIdentifier>{5b34094b-1b47-4ec1-91eb-bf024036bb1e}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source files\uesr\All_Control\esc_calibration\pwm">
-      <UniqueIdentifier>{6b4653cc-2cef-49cf-b4aa-8e3665bdf3a4}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source files\uesr\All_Control\ppm">
       <UniqueIdentifier>{f8a27ad0-6d83-4967-8180-db69cd17810a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\uesr\All_Control\Motor">
+      <UniqueIdentifier>{5b34094b-1b47-4ec1-91eb-bf024036bb1e}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -81,9 +78,6 @@
     <ClCompile Include="tim2_ppm.c">
       <Filter>Source files\uesr\All_Control\ppm</Filter>
     </ClCompile>
-    <ClCompile Include="pwm.c">
-      <Filter>Source files\uesr\All_Control\esc_calibration\pwm</Filter>
-    </ClCompile>
     <ClCompile Include="tim1_scheduler.c">
       <Filter>Source files\uesr\tim1_scheduler</Filter>
     </ClCompile>
@@ -94,12 +88,6 @@
       <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
     <ClCompile Include="pid.c">
-      <Filter>Source files\uesr\All_Control</Filter>
-    </ClCompile>
-    <ClCompile Include="esc_calibration.c">
-      <Filter>Source files\uesr\All_Control\esc_calibration</Filter>
-    </ClCompile>
-    <ClCompile Include="all_control.c">
       <Filter>Source files\uesr\All_Control</Filter>
     </ClCompile>
     <ClCompile Include="mpu_All_Data.c">
@@ -116,6 +104,15 @@
     </ClCompile>
     <ClCompile Include="mpu6050.c">
       <Filter>Source files\uesr\mpu</Filter>
+    </ClCompile>
+    <ClCompile Include="Motor.c">
+      <Filter>Source files\uesr\All_Control\Motor</Filter>
+    </ClCompile>
+    <ClCompile Include="pwm.c">
+      <Filter>Source files\uesr\All_Control\Motor</Filter>
+    </ClCompile>
+    <ClCompile Include="all_control.c">
+      <Filter>Source files\uesr\All_Control</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -310,9 +307,6 @@
     <ClInclude Include="tim2_ppm.h">
       <Filter>Source files\uesr\All_Control\ppm</Filter>
     </ClInclude>
-    <ClInclude Include="pwm.h">
-      <Filter>Source files\uesr\All_Control\esc_calibration\pwm</Filter>
-    </ClInclude>
     <ClInclude Include="tim1_scheduler.h">
       <Filter>Source files\uesr\tim1_scheduler</Filter>
     </ClInclude>
@@ -323,12 +317,6 @@
       <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
     <ClInclude Include="pid.h">
-      <Filter>Source files\uesr\All_Control</Filter>
-    </ClInclude>
-    <ClInclude Include="esc_calibration.h">
-      <Filter>Source files\uesr\All_Control\esc_calibration</Filter>
-    </ClInclude>
-    <ClInclude Include="all_control.h">
       <Filter>Source files\uesr\All_Control</Filter>
     </ClInclude>
     <ClInclude Include="mpu_All_Data.h">
@@ -342,6 +330,15 @@
     </ClInclude>
     <ClInclude Include="mpu6050.h">
       <Filter>Source files\uesr\mpu</Filter>
+    </ClInclude>
+    <ClInclude Include="Motor.h">
+      <Filter>Source files\uesr\All_Control\Motor</Filter>
+    </ClInclude>
+    <ClInclude Include="pwm.h">
+      <Filter>Source files\uesr\All_Control\Motor</Filter>
+    </ClInclude>
+    <ClInclude Include="all_control.h">
+      <Filter>Source files\uesr\All_Control</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

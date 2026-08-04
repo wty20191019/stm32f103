@@ -12,7 +12,7 @@
     
 
     /* 可配置参数 */
-    #define PPM_CHANNEL_NUM     10          // 通道数量（参考代码为10）
+    #define PPM_CHANNEL_NUM     8           // 通道数量
     #define PPM_FRAME_START_US  2500        // 帧起始阈值（微秒）
     #define PPM_FRAME_END_US    2000        // 帧结束阈值（微秒）
     #define PPM_MIN_VALID_US    800         // 有效脉宽最小值

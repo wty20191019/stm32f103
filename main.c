@@ -11,7 +11,6 @@
 #include <mpu_filter.h>
 #include <imu_bias_calib.h>
 #include <attitude6axis.h>
-#include <esc_calibration.h>
 #include "pid.h"
 #include <all_control.h>
 #include "mpu_All_Data.h"
@@ -20,14 +19,11 @@
 
 //          mpu_all_data
 //          All_PID_Controler0
-//          All_PID_run_date0
+//          All_PID_RUN_date0
 //          PPM_Databuf
-//          USE_Flash_PID_Parameter
+
 
 #define IMU_TASK_PERIOD_MS  (5)
-
-#define ESC_AUTO_CALIBRATION         (0)       //首次使用或更换电调时建议打开，按文章流程自动完成解锁/行程校准
-
 
 
 void IMU_Init(void)
@@ -118,21 +114,6 @@ void Init_all(void)
     PPM_Init();
     PC13_LED_init();
     
-    if (ESC_AUTO_CALIBRATION != 0U)             //电调自动校准功能
-    {
-        ESC_CalibrateSequence(3000U, 2000U);    
-        systick_delay_ms(2000);
-        ESC_SetChannelsUs(PPM_MIN_RIN_US, PPM_MIN_US, PPM_MIN_US, PPM_MIN_US); systick_delay_ms(2000);
-        ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_RIN_US, PPM_MIN_US, PPM_MIN_US); systick_delay_ms(2000);
-        ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_US, PPM_MIN_RIN_US, PPM_MIN_US); systick_delay_ms(2000);
-        ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_US, PPM_MIN_US, PPM_MIN_RIN_US); systick_delay_ms(2000);
-        
-        ESC_SetChannelsUs(PPM_MIN_US, PPM_MIN_US, PPM_MIN_US, PPM_MIN_US);
-    }
-    else
-    {
-        ESC_Init();
-    }
     
     USART1_Init(115200);
     systick_delay_ms(2000);PC13_LED_toggle();

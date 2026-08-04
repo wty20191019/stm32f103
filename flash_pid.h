@@ -4,6 +4,7 @@
 
 #include "pid.h"
 #include <all_control.h>
+#include <string.h>
 
 /* Flash 存储地址（根据实际芯片调整）*/
 // STM32F103C6 (32KB Flash)：最后 1KB 页起始地址 0x08007C00
