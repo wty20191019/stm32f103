@@ -69,12 +69,6 @@
     <ClCompile Include="imu_bias_calib.c">
       <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
-    <ClCompile Include="mpu_zoom.c">
-      <Filter>Source files\uesr\mpu</Filter>
-    </ClCompile>
-    <ClCompile Include="mpu6500.c">
-      <Filter>Source files\uesr\mpu</Filter>
-    </ClCompile>
     <ClCompile Include="mpu_filter.c">
       <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
@@ -117,6 +111,12 @@
     <ClCompile Include="main.c">
       <Filter>Source files\uesr</Filter>
     </ClCompile>
+    <ClCompile Include="$(BSP_ROOT)\STM32F1xxxx\StartupFiles\startup_stm32f103xb.c">
+      <Filter>Source files\Device-specific files</Filter>
+    </ClCompile>
+    <ClCompile Include="mpu6050.c">
+      <Filter>Source files\uesr\mpu</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="system_stm32f10x.c">
@@ -125,9 +125,6 @@
     <None Include="stm32.mak">
       <Filter>Source files\Device-specific files</Filter>
     </None>
-    <ClCompile Include="$(BSP_ROOT)\STM32F1xxxx\StartupFiles\startup_stm32f103x6.c">
-      <Filter>Source files\Device-specific files</Filter>
-    </ClCompile>
     <ClCompile Include="$(BSP_ROOT)\STM32F1xxxx\STM32F10x_StdPeriph_Driver\src\misc.c">
       <Filter>Source files\Device-specific files\StdPeriph</Filter>
     </ClCompile>
@@ -304,12 +301,6 @@
     <ClInclude Include="mpu_filter.h">
       <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
-    <ClInclude Include="mpu6500.h">
-      <Filter>Source files\uesr\mpu</Filter>
-    </ClInclude>
-    <ClInclude Include="mpu_zoom.h">
-      <Filter>Source files\uesr\mpu</Filter>
-    </ClInclude>
     <ClInclude Include="uart1.h">
       <Filter>Source files\uesr\uart</Filter>
     </ClInclude>
@@ -348,6 +339,9 @@
     </ClInclude>
     <ClInclude Include="include.h">
       <Filter>Source files\uesr</Filter>
+    </ClInclude>
+    <ClInclude Include="mpu6050.h">
+      <Filter>Source files\uesr\mpu</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

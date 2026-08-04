@@ -8,7 +8,7 @@
 /* Flash 存储地址（根据实际芯片调整）*/
 // STM32F103C6 (32KB Flash)：最后 1KB 页起始地址 0x08007C00
 // STM32F103C8 (64KB Flash)：最后 1KB 页起始地址 0x0800FC00
-#define PID_FLASH_ADDR_START    0x08007C00
+#define PID_FLASH_ADDR_START    0x0800FC00
 #define PID_FLASH_SIZE          sizeof(All_PID_Controler)
 
 /* 滑块 ID 枚举 */

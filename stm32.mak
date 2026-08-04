@@ -12,7 +12,7 @@ AR := $(TOOLCHAIN_ROOT)/bin/arm-eabi-ar.exe
 OBJCOPY := $(TOOLCHAIN_ROOT)/bin/arm-eabi-objcopy.exe
 
 #Additional flags
-PREPROCESSOR_MACROS += ARM_MATH_CM3 flash_layout STM32F103C6 STM32F10X_LD
+PREPROCESSOR_MACROS += ARM_MATH_CM3 flash_layout STM32F103C8 STM32F10X_MD
 INCLUDE_DIRS += . $(BSP_ROOT)/STM32F1xxxx/STM32F10x_StdPeriph_Driver/inc $(BSP_ROOT)/STM32F1xxxx/CMSIS_StdPeriph/CM3/CoreSupport $(BSP_ROOT)/STM32F1xxxx/CMSIS_StdPeriph/CM3/DeviceSupport/ST/STM32F10x
 LIBRARY_DIRS += 
 LIBRARY_NAMES += 
@@ -25,5 +25,5 @@ CXXFLAGS +=
 ASFLAGS += 
 LDFLAGS += --specs=nano.specs --specs=nosys.specs
 COMMONFLAGS += -mcpu=cortex-m3 -mthumb
-LINKER_SCRIPT := $(BSP_ROOT)/STM32F1xxxx/LinkerScripts/STM32F103C6_flash.lds
+LINKER_SCRIPT := $(BSP_ROOT)/STM32F1xxxx/LinkerScripts/STM32F103C8_flash.lds
 

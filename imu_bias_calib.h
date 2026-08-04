@@ -1,7 +1,7 @@
 #ifndef __IMU_BIAS_CALIB_H
 #define __IMU_BIAS_CALIB_H
 
-#include "mpu6500.h"       // 包含 MPU6500_Data_t
+#include "mpu6050.h"       // 包含 mpu6050_Data_t
 #include <stdint.h>
 
 /* IMU 偏置校准与跟踪状态 */
@@ -23,7 +23,7 @@ void IMU_BiasCalib_Init(IMU_BiasCalibState *state);
 /*
  * 更新偏置校准/跟踪，并输出补偿后的数据
  * @param state  : 校准状态
- * @param input  : 输入的滤波后 MPU6500 数据（浮点物理单位）
+ * @param input  : 输入的滤波后 mpu6050 数据（浮点物理单位）
  * @param output : 输出的偏置补偿后数据（可与 input 同址）
  */
 void IMU_BiasCalib_Update(IMU_BiasCalibState *state,

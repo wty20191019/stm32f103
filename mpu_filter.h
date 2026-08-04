@@ -1,8 +1,8 @@
-#ifndef __MPU6500_FILTER_H
-#define __MPU6500_FILTER_H
+#ifndef __MPU_FILTER_H
+#define __MPU_FILTER_H
 
 #include "IMU_FilterPortable.h"    // 滤波器头文件
-#include "mpu6500.h"               // MPU6500_Data_t 结构体
+#include "mpu6050.h"               // MPU6500_Data_t 结构体
 
 /* 滤波器组：为加速度三轴和角速度三轴各分配一个独立的二阶低通滤波器 */
 typedef struct {
@@ -27,7 +27,7 @@ void MPU_Filter_Init(MPU_FilterGroup *filter,
     uint16_t warmup_limit);
 
 /*
- * 对一帧 MPU6500 数据进行滤波处理
+ * 对一帧 mpu6050 数据进行滤波处理
  * @param input  : 原始数据指针
  * @param output : 滤波后数据指针（可与 input 相同实现原地滤波）
  * @param filter : 滤波器组指针
@@ -36,4 +36,4 @@ void MPU_Filter_ProcessEx(const MPU_Data_t *input,
     MPU_Data_t *output,
     MPU_FilterGroup *filter);
 
-#endif /* __MPU6500_FILTER_H */
+#endif /* __mpu6050_FILTER_H */

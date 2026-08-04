@@ -304,9 +304,9 @@ void TASK_ALLControl_Update(void)
     
     
         //角速度PID计算得到最终的控制输出
-        All_PID_run_date0.roll_out        = PID_Update(&All_PID_Controler0.Roll_Gyro_Control, All_PID_run_date0.roll_rate_set, mpu_all_data.BT_RF_Zoom_mpu_data0.gyro_y, CONTROL_DT_SEC);
-        All_PID_run_date0.pitch_out       = PID_Update(&All_PID_Controler0.Pitch_Gyro_Control, All_PID_run_date0.pitch_rate_set, mpu_all_data.BT_RF_Zoom_mpu_data0.gyro_x, CONTROL_DT_SEC);
-        All_PID_run_date0.yaw_out         = PID_Update(&All_PID_Controler0.Yaw_Gyro_Control, All_PID_run_date0.yaw_rate_set, mpu_all_data.BT_RF_Zoom_mpu_data0.gyro_z, CONTROL_DT_SEC);
+        All_PID_run_date0.roll_out        = PID_Update(&All_PID_Controler0.Roll_Gyro_Control, All_PID_run_date0.roll_rate_set, mpu_all_data.BT_RF_mpu_data0.gyro_y, CONTROL_DT_SEC);
+        All_PID_run_date0.pitch_out       = PID_Update(&All_PID_Controler0.Pitch_Gyro_Control, All_PID_run_date0.pitch_rate_set, mpu_all_data.BT_RF_mpu_data0.gyro_x, CONTROL_DT_SEC);
+        All_PID_run_date0.yaw_out         = PID_Update(&All_PID_Controler0.Yaw_Gyro_Control, All_PID_run_date0.yaw_rate_set, mpu_all_data.BT_RF_mpu_data0.gyro_z, CONTROL_DT_SEC);
 
     
     if (All_PID_run_date0.ESC_lock_state == 1U) // 当前处于锁定状态

@@ -6,11 +6,10 @@
 #include <pwm.h>
 #include <uart1.h>
 #include <stdlib.h>
-#include <mpu6500.h>
+#include <mpu6050.h>
 #include <systick_delay.h>
 #include <mpu_filter.h>
 #include <imu_bias_calib.h>
-#include <mpu_zoom.h>
 #include <attitude6axis.h>
 #include <esc_calibration.h>
 #include "pid.h"
@@ -33,7 +32,7 @@
 
 void IMU_Init(void)
 {
-    MPU6500_Init(); // 初始化MPU6500
+    MPU_Init(); // 初始化mpu6050
     MPU_Filter_Init(&mpu_all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 30.0f, 25.0f, 200); // 滤波器组指针,采样频率,加速度截止频率,角速度截止频率,预热次数
     IMU_BiasCalib_Init(&mpu_all_data.imu_bias_calib); //初始化IMU偏置校准与跟踪
     Attitude6Axis_Init(&mpu_all_data.attState, 0.8f, 0.0005f); // 初始化姿态解算器
@@ -42,14 +41,12 @@ void IMU_Init(void)
 
 void Task_pm6500_Read(void)
 {
-    MPU6500_ReadAll(&mpu_all_data.mpu_data0); // 读取原始数据
+    MPU_ReadAll(&mpu_all_data.mpu_data0); // 读取原始数据
     
-    MPU6500_ConvertToPhysical(&mpu_all_data.mpu_data0, &mpu_all_data.Zoom_mpu_data0); // 转换为物理量
+    MPU_Filter_ProcessEx(&mpu_all_data.mpu_data0, &mpu_all_data.RF_mpu_data0, &mpu_all_data.mpu_filter); // 滤波处理
+    IMU_BiasCalib_Update(&mpu_all_data.imu_bias_calib, &mpu_all_data.RF_mpu_data0, &mpu_all_data.BT_RF_mpu_data0); // 偏置校准与跟踪
     
-    MPU_Filter_ProcessEx(&mpu_all_data.Zoom_mpu_data0, &mpu_all_data.RF_Zoom_mpu_data0, &mpu_all_data.mpu_filter); // 滤波处理
-    IMU_BiasCalib_Update(&mpu_all_data.imu_bias_calib, &mpu_all_data.RF_Zoom_mpu_data0, &mpu_all_data.BT_RF_Zoom_mpu_data0); // 偏置校准与跟踪
-    
-    Attitude6Axis_Update(&mpu_all_data.attState, &mpu_all_data.BT_RF_Zoom_mpu_data0, IMU_TASK_PERIOD_MS * 0.001f); // 姿态解算
+    Attitude6Axis_Update(&mpu_all_data.attState, &mpu_all_data.BT_RF_mpu_data0, IMU_TASK_PERIOD_MS * 0.001f); // 姿态解算
     
 }   
 
@@ -139,7 +136,7 @@ void Init_all(void)
     
     USART1_Init(115200);
     systick_delay_ms(2000);PC13_LED_toggle();
-    IMU_Init();;
+    IMU_Init();
     systick_delay_ms(2000);PC13_LED_toggle();
     Flash_Init();
 }

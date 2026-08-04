@@ -2,7 +2,7 @@
 #define __ATTITUDE_6AXIS_H
 
 #include <stdint.h>
-#include "mpu6500.h"   // 包含 MPU6500_Data_t 定义
+#include "mpu6050.h"   // 包含 mpu6050_Data_t 定义
 
 typedef struct
 {
@@ -23,7 +23,7 @@ typedef struct
 void Attitude6Axis_Init(Attitude6AxisState *state, float kp, float ki);
 void Attitude6Axis_Reset(Attitude6AxisState *state);
 
-/* 新接口：直接使用 MPU6500_Data_t（物理单位：g, °/s） */
+/* 新接口：直接使用 mpu6050_Data_t（物理单位：g, °/s） */
 // 6轴姿态更新函数
 void Attitude6Axis_Update(Attitude6AxisState *state,
     const MPU_Data_t *data,
