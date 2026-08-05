@@ -8,12 +8,61 @@ All_PID_RUN_date All_PID_RUN_date0 =
 {
     .pid_Init_flag = 0,
     .USE_flash_pid = 1,
-    .IMU_TASK_PERIOD_S =0.005f,
     .Pitch_Gyro_target = 0.0f,
     .Yaw_Gyro_target = 0.0f,
     .Pitch_Angle_target = 0.0f
         
 };
+
+//将输入值限制在指定范围内  uint16_t
+static uint16_t ClampPulse(uint16_t value, uint16_t min_value, uint16_t max_value)
+{
+    if (value < min_value)
+    {
+        return min_value;
+    }
+    if (value > max_value)
+    {
+        return max_value;
+    }
+
+    return value;
+}
+
+
+//将PPM输入值映射到指定的输出范围内
+static float MapPpmToFloat(uint16_t input, float out_min, float out_max)
+{
+    float clamped = (float)ClampPulse(input, PPM_MIN_US, PPM_MAX_US);
+    float span_in = (float)(PPM_MAX_US - PPM_MIN_US);
+    float span_out = out_max - out_min;
+
+    return out_min + ((clamped - (float)PPM_MIN_US) * span_out / span_in);
+}
+
+//应用PPM死区，避免在中立附近产生小的输入值导致飞控系统产生不必要的响应
+static uint16_t ApplyPpmDeadband(uint16_t input)
+{
+    uint16_t clamped = ClampPulse(input, PPM_MIN_US, PPM_MAX_US);
+    if (clamped > PPM_MID_US)
+    {
+        if ((clamped - PPM_MID_US) <= PPM_DEADBAND_US)
+        {
+            return PPM_MID_US;
+        }
+    }
+    else
+    {
+        if ((PPM_MID_US - clamped) <= PPM_DEADBAND_US) 
+        {
+            return PPM_MID_US;
+        }
+    }
+
+    return clamped;
+}
+
+
 
 
 
@@ -68,10 +117,10 @@ void get_target(void)
 
 void PID_Update_0(void)
 {
-    PID_Update(&All_PID_Controler0.Pitch_Gyro_Control, 0, 0, All_PID_RUN_date0.IMU_TASK_PERIOD_S);
-    PID_Update(&All_PID_Controler0.Yaw_Gyro_Control, 0, 0, All_PID_RUN_date0.IMU_TASK_PERIOD_S);
+    PID_Update(&All_PID_Controler0.Pitch_Gyro_Control, 0, 0, PID_TASK_PERIOD_S);
+    PID_Update(&All_PID_Controler0.Yaw_Gyro_Control, 0, 0, PID_TASK_PERIOD_S);
     
-    PID_Update(&All_PID_Controler0.Pitch_Angle_Control, 0, 0, All_PID_RUN_date0.IMU_TASK_PERIOD_S);
+    PID_Update(&All_PID_Controler0.Pitch_Angle_Control, 0, 0, PID_TASK_PERIOD_S);
     
 }
 
