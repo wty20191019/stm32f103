@@ -29,7 +29,9 @@
 void IMU_Init(void)
 {
     MPU_Init(); // 初始化mpu6050
-    MPU_Filter_Init(&mpu_all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 30.0f, 25.0f, 200); // 滤波器组指针,采样频率,加速度截止频率,角速度截止频率,预热次数
+    systick_delay_ms(500);
+    
+    MPU_Filter_Init(&mpu_all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 30.0f, 25.0f, 500); // 滤波器组指针,采样频率,加速度截止频率,角速度截止频率,预热次数
     IMU_BiasCalib_Init(&mpu_all_data.imu_bias_calib); //初始化IMU偏置校准与跟踪
     Attitude6Axis_Init(&mpu_all_data.attState, 0.8f, 0.0005f); // 初始化姿态解算器
     
@@ -116,11 +118,12 @@ void Init_all(void)
     
     
     USART1_Init(115200);
-    systick_delay_ms(2000);PC13_LED_toggle();
     IMU_Init();
-    systick_delay_ms(2000);PC13_LED_toggle();
     Flash_Init();
+    systick_delay_ms(200);
 }
+
+
 
 
 int main()
@@ -136,6 +139,8 @@ int main()
     SCH_AddTask(PC13_LED_toggle         , 20                    , 14);
     
     //================================================================
+    
+    
     
      while (1)
     {

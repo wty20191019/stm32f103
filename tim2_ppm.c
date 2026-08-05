@@ -53,6 +53,7 @@ uint8_t PPM_IsFrameReady(void)
     return ppm_frame_ready;
 }
 
+
 /* 清除帧就绪 */
 void PPM_ClearFrameReady(void)
 {
@@ -149,7 +150,16 @@ void EXTI15_10_IRQHandler(void)                         // 修改中断函数名
                     {
                         PPM_Databuf[i] = temp_buf[i];
                     }
-                    ppm_frame_ready = 1;
+                    
+                    if (PPM_Databuf[2] > 880)// 通过第三通道判断遥控器是否有，避免误触发
+                    {
+                        ppm_frame_ready = 1;
+                    }
+                    else
+                    {
+                        ppm_frame_ready = 0;
+                    }
+                    
                     decoding_active = 0; // 等待下一帧开始
                 }
             }
