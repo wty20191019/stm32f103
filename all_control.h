@@ -27,13 +27,12 @@ typedef struct {
 
     uint8_t pid_Init_flag;
     uint8_t USE_flash_pid;
-    float Roll_Gyro_target;
     float Yaw_Gyro_target;
     float Roll_Angle_target;
     int16_t MotorA_Speed;
     int16_t MotorB_Speed;
-    float Roll_Gyro_output;
     float Yaw_Gyro_output;
+    float Roll_Angle_output;
 
 } All_PID_RUN_date;
 

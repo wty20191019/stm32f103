@@ -32,9 +32,9 @@ void IMU_Init(void)
     MPU_Init(); // 初始化mpu6050
     systick_delay_ms(500);
     
-    MPU_Filter_Init(&mpu_all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 30.0f, 25.0f, 500); // 滤波器组指针,采样频率,加速度截止频率,角速度截止频率,预热次数
+    MPU_Filter_Init(&mpu_all_data.mpu_filter, 1000.0f / IMU_TASK_PERIOD_MS, 30.0f, 25.0f, 200); // 滤波器组指针,采样频率,加速度截止频率,角速度截止频率,预热次数
     IMU_BiasCalib_Init(&mpu_all_data.imu_bias_calib); //初始化IMU偏置校准与跟踪
-    Attitude6Axis_Init(&mpu_all_data.attState, 0.8f, 0.0005f); // 初始化姿态解算器
+    Attitude6Axis_Init(&mpu_all_data.attState, 1.0f, 0.0005f); // 初始化姿态解算器
     
 }
 
@@ -73,7 +73,7 @@ void Task_Uart1Echo_Process(void)
         char keyState[8];
         if (sscanf((char*)recvBuf, "[slider,%d,%d]", &sliderId, &gain) == 2)
         {
-            ALL_Control_TunePidBySlider((uint32_t)sliderId, (float)(gain / 10.0f));
+            ALL_Control_TunePidBySlider((uint32_t)sliderId, (float)(gain / 100.0f));
         }
     }
     USART1_SendString("1A\r\n");
