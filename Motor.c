@@ -16,9 +16,6 @@
 #define MOTOR_B_IN2_PORT    GPIOA
 #define MOTOR_B_IN2_PIN     GPIO_Pin_4
 
-/* TB6612 使能引脚: PA5(STBY) */
-#define MOTOR_STBY_PORT     GPIOA
-#define MOTOR_STBY_PIN      GPIO_Pin_5
 
 /* PWM 最大值 */
 #define PWM_MAX             19999
@@ -45,16 +42,15 @@ void Motor_Init(void)
     GPIO_InitStructure.GPIO_Pin = MOTOR_B_IN1_PIN | MOTOR_B_IN2_PIN;
     GPIO_Init(MOTOR_B_IN1_PORT, &GPIO_InitStructure);
 
-    /* PA5: STBY 使能 */
-    GPIO_InitStructure.GPIO_Pin = MOTOR_STBY_PIN;
-    GPIO_Init(MOTOR_STBY_PORT, &GPIO_InitStructure);
+
 
     /* 默认状态: 方向引脚全低, STBY使能 */
     GPIO_ResetBits(MOTOR_A_IN1_PORT, MOTOR_A_IN1_PIN);
     GPIO_ResetBits(MOTOR_A_IN2_PORT, MOTOR_A_IN2_PIN);
     GPIO_ResetBits(MOTOR_B_IN1_PORT, MOTOR_B_IN1_PIN);
     GPIO_ResetBits(MOTOR_B_IN2_PORT, MOTOR_B_IN2_PIN);
-    GPIO_SetBits(MOTOR_STBY_PORT, MOTOR_STBY_PIN);   /* STBY高电平使能 */
+
+    Motor_SetBoth(0, 0);
 }
 
 /* ---------- 电机A控制 ---------- */

@@ -2,6 +2,7 @@
 #include <flash_pid.h>
 #include <tim2_ppm.h>
 #include <mpu_All_Data.h>
+#include <Motor.h>
 
 
 All_PID_Controler All_PID_Controler0;
@@ -10,10 +11,13 @@ All_PID_RUN_date All_PID_RUN_date0 =
 {
     .pid_Init_flag = 0,
     .USE_flash_pid = 1,
-    .Pitch_Gyro_target = 0.0f,
+    .Roll_Gyro_target = 0.0f,
     .Yaw_Gyro_target = 0.0f,
-    .Pitch_Angle_target = 0.0f
-        
+    .Roll_Angle_target = 0.0f,
+    .MotorA_Speed = 0,
+    .MotorB_Speed = 0,
+    .Roll_Gyro_output = 0.0f,
+    .Yaw_Gyro_output = 0.0f,
 };
 
 
@@ -99,17 +103,17 @@ void PID_Init_0(void)
     if (All_PID_RUN_date0.USE_flash_pid == 0)
     {
         
-    PID_Init(&All_PID_Controler0.Pitch_Angle_Control, 1, 0, 0, 200, 50, 1);
-    PID_Init(&All_PID_Controler0.Pitch_Gyro_Control, 1, 0, 0, 200, 50, 1);
-//    PID_Init(&All_PID_Controler0.Roll_Angle_Control, 1, 0, 0, 200, 50, 1);
-//    PID_Init(&All_PID_Controler0.Roll_Gyro_Control, 1, 0, 0, 200, 50, 1);
+//    PID_Init(&All_PID_Controler0.Pitch_Angle_Control, 1, 0, 0, 200, 50, 1);
+//    PID_Init(&All_PID_Controler0.Pitch_Gyro_Control, 1, 0, 0, 200, 50, 1);
+        PID_Init(&All_PID_Controler0.Roll_Angle_Control , 1, 0, 0, 500.00   , 500, 1);
+        PID_Init(&All_PID_Controler0.Roll_Gyro_Control  , 1, 0, 0, 19999.00 , 500, 1);
 //    PID_Init(&All_PID_Controler0.Yaw_Angle_Control, 1, 0, 0, 200, 50, 1);
-    PID_Init(&All_PID_Controler0.Yaw_Gyro_Control, 1, 0, 0, 200, 50, 1);
+        PID_Init(&All_PID_Controler0.Yaw_Gyro_Control   , 1, 0, 0, 19999.00 , 500, 1);
     
-    PID_Reset(&All_PID_Controler0.Pitch_Angle_Control);
-    PID_Reset(&All_PID_Controler0.Pitch_Gyro_Control);
-//    PID_Reset(&All_PID_Controler0.Roll_Angle_Control);
-//    PID_Reset(&All_PID_Controler0.Roll_Gyro_Control);
+//    PID_Reset(&All_PID_Controler0.Pitch_Angle_Control);
+//    PID_Reset(&All_PID_Controler0.Pitch_Gyro_Control);
+    PID_Reset(&All_PID_Controler0.Roll_Angle_Control);
+    PID_Reset(&All_PID_Controler0.Roll_Gyro_Control);
 //    PID_Reset(&All_PID_Controler0.Yaw_Angle_Control);
     PID_Reset(&All_PID_Controler0.Yaw_Gyro_Control);
     
@@ -118,9 +122,7 @@ void PID_Init_0(void)
     }
     else
     {
-        
         Flash_LoadPID(&All_PID_Controler0);
-        
     }
     
     All_PID_RUN_date0.pid_Init_flag = 1;
@@ -131,20 +133,32 @@ void PID_Init_0(void)
 void get_target0(void)
 {
 
-    All_PID_RUN_date0.Pitch_Angle_target = MapPpmToFloat(  ApplyPpmDeadband(PPM_Databuf[0]   )  , -10.0f, 10.0f   );
-    All_PID_RUN_date0.Yaw_Gyro_target =    MapPpmToFloat(  ApplyPpmDeadband(PPM_Databuf[1]   )  , -200.0f, 200.0f );
+//    All_PID_RUN_date0.Pitch_Angle_target = MapPpmToFloat(  ApplyPpmDeadband(PPM_Databuf[0]   )  , -10.0f, 10.0f   );
+//    All_PID_RUN_date0.Yaw_Gyro_target =    MapPpmToFloat(  ApplyPpmDeadband(PPM_Databuf[1]   )  , -200.0f, 200.0f );
 
+    All_PID_RUN_date0.Roll_Angle_target = 0;
+    All_PID_RUN_date0.Yaw_Gyro_target = 0;
+    
 }
 
 void PID_Update_0(void)
 {
-    All_PID_RUN_date0.Pitch_Gyro_target = PID_Update(&All_PID_Controler0.Pitch_Angle_Control, All_PID_RUN_date0.Pitch_Angle_target, mpu_all_data.attState.pitchDeg, PID_TASK_PERIOD_S);
+    All_PID_RUN_date0.Roll_Gyro_target = PID_Update(&All_PID_Controler0.Roll_Angle_Control, All_PID_RUN_date0.Roll_Angle_target, mpu_all_data.attState.rollDeg, PID_TASK_PERIOD_S);
     
-    PID_Update(&All_PID_Controler0.Pitch_Gyro_Control       , All_PID_RUN_date0.Pitch_Gyro_target   , mpu_all_data.BT_RF_mpu_data0.gyro_x       , PID_TASK_PERIOD_S);
-    PID_Update(&All_PID_Controler0.Yaw_Gyro_Control         , All_PID_RUN_date0.Yaw_Gyro_target     , mpu_all_data.BT_RF_mpu_data0.gyro_z       , PID_TASK_PERIOD_S);
+    All_PID_RUN_date0.Roll_Gyro_output = PID_Update(&All_PID_Controler0.Roll_Gyro_Control, All_PID_RUN_date0.Roll_Gyro_target, mpu_all_data.BT_RF_mpu_data0.gyro_y, PID_TASK_PERIOD_S);
+    All_PID_RUN_date0.Yaw_Gyro_output = PID_Update(&All_PID_Controler0.Yaw_Gyro_Control, All_PID_RUN_date0.Yaw_Gyro_target, mpu_all_data.BT_RF_mpu_data0.gyro_z, PID_TASK_PERIOD_S);
     
 }
 
+void CAR_run_Motor(void)
+{
+    
+    All_PID_RUN_date0.MotorA_Speed = All_PID_RUN_date0.Roll_Gyro_output + All_PID_RUN_date0.Yaw_Gyro_output;
+    All_PID_RUN_date0.MotorB_Speed = All_PID_RUN_date0.Roll_Gyro_output - All_PID_RUN_date0.Yaw_Gyro_output;
+    
+    Motor_SetBoth(All_PID_RUN_date0.MotorA_Speed, All_PID_RUN_date0.MotorB_Speed);
+    
+}
 
 void TASK_ALLControl_Update(void)
 {
@@ -154,6 +168,8 @@ void TASK_ALLControl_Update(void)
     get_target0();
     
     PID_Update_0();
+    
+    CAR_run_Motor();
     
     
 }

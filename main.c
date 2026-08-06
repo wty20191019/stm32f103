@@ -15,6 +15,7 @@
 #include <all_control.h>
 #include "mpu_All_Data.h"
 #include <flash_pid.h>
+#include <Motor.h>
 
 
 //          mpu_all_data
@@ -72,7 +73,7 @@ void Task_Uart1Echo_Process(void)
         char keyState[8];
         if (sscanf((char*)recvBuf, "[slider,%d,%d]", &sliderId, &gain) == 2)
         {
-            ALL_Control_TunePidBySlider((uint32_t)sliderId, (float)(gain / 1000.0f));
+            ALL_Control_TunePidBySlider((uint32_t)sliderId, (float)(gain / 10.0f));
         }
     }
     USART1_SendString("1A\r\n");
@@ -115,7 +116,7 @@ void Init_all(void)
     NVIC_Config();
     PPM_Init();
     PC13_LED_init();
-    
+    Motor_Init();
     
     USART1_Init(115200);
     IMU_Init();
