@@ -45,10 +45,10 @@ void PWM_Init(void)
     TIM_ARRPreloadConfig(TIM3, ENABLE);
 
     // 初始占空比 1000（对应 1ms 脉宽，需根据 ARR 调整）
-    TIM_SetCompare1(TIM3, 1000);
-    TIM_SetCompare2(TIM3, 1000);
-    TIM_SetCompare3(TIM3, 1000);
-    TIM_SetCompare4(TIM3, 1000);
+//    TIM_SetCompare1(TIM3, 1000);
+//    TIM_SetCompare2(TIM3, 1000);
+//    TIM_SetCompare3(TIM3, 1000);
+//    TIM_SetCompare4(TIM3, 1000);
 
     // 启动 TIM3
     TIM_Cmd(TIM3, ENABLE);
