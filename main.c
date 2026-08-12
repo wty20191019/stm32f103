@@ -135,6 +135,7 @@ void Init_all(void)
 int main()
 {
     
+    
     Init_all();
     
     SCH_Init();
@@ -147,18 +148,20 @@ int main()
     //================================================================
     
     
-    
+    uint8_t is_motor = 0;
      while (1)
     {
         //========================================================================
         //电调校准
-        if ((  PPM_Databuf[2] ) >  (PPM_MAX_US - PPM_DEADBAND_US))
+        
+        if ( is_motor == 0  &&  (PPM_Databuf[2]) >  (PPM_MAX_US - PPM_DEADBAND_US))
         {
             while (1)
             {
                 PWM_Set(PPM_Databuf[2], 1500, 1500, 1500);
                 if ((PPM_Databuf[0] > PPM_MAX_US - PPM_DEADBAND_US)&&(PPM_Databuf[1] > PPM_MAX_US - PPM_DEADBAND_US))
                 {
+                    is_motor = 1;
                     break;
                 }
             }
