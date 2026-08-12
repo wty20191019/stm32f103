@@ -36,6 +36,8 @@ typedef struct {
     int16_t Roll_G90_output;
     int16_t Thrust_output;
     float   PitchRoll_Gyro_K;
+    uint8_t Fly_Mode;
+    uint8_t Go_to_fly_flag;
     
     
     

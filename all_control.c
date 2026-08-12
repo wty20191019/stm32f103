@@ -20,6 +20,8 @@ All_PID_RUN_date All_PID_RUN_date0 =
     . Roll_G90_output   = 0,
     . Thrust_output     = 0,
     . PitchRoll_Gyro_K  = 0,
+    . Fly_Mode          = 1,
+    . Go_to_fly_flag    = 0,
 };
 
 
@@ -113,15 +115,15 @@ void PID_Init_0(void)
     {
         
 //    PID_Init(&All_PID_Controler0.Pitch_Angle_Control, 1, 0, 0, 200, 50, 1);
-//    PID_Init(&All_PID_Controler0.Pitch_Gyro_Control, 1, 0, 0, 200, 50, 1);
-        PID_Init(&All_PID_Controler0.Roll_Angle_Control , 1, 0, 0, 500.00   , 500, 1);
-//        PID_Init(&All_PID_Controler0.Roll_Gyro_Control  , 1, 0, 0, 19999.00 , 500, 1);
+    PID_Init(&All_PID_Controler0.Pitch_Gyro_Control, 1, 0.5, 0.01, 300, 50, 0.9);
+//    PID_Init(&All_PID_Controler0.Roll_Angle_Control , 1, 0, 0, 500.00   , 500, 1);
+    PID_Init(&All_PID_Controler0.Roll_Gyro_Control  , 1, 0.5, 0.01 , 300 ,50 , 0.9 );
 //    PID_Init(&All_PID_Controler0.Yaw_Angle_Control, 1, 0, 0, 200, 50, 1);
-        PID_Init(&All_PID_Controler0.Yaw_Gyro_Control   , 1, 0, 0, 19999.00 , 500, 1);
+//    PID_Init(&All_PID_Controler0.Yaw_Gyro_Control   , 1, 0, 0, 19999.00 , 500, 1);
     
 //    PID_Reset(&All_PID_Controler0.Pitch_Angle_Control);
 //    PID_Reset(&All_PID_Controler0.Pitch_Gyro_Control);
-    PID_Reset(&All_PID_Controler0.Roll_Angle_Control);
+//    PID_Reset(&All_PID_Controler0.Roll_Angle_Control);
 //    PID_Reset(&All_PID_Controler0.Roll_Gyro_Control);
 //    PID_Reset(&All_PID_Controler0.Yaw_Angle_Control);
     PID_Reset(&All_PID_Controler0.Yaw_Gyro_Control);
@@ -143,33 +145,87 @@ void get_target0(void)
 {
 
     All_PID_RUN_date0.PitchRoll_Gyro_K  =  MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[7]), 1.0f, 8.0f);
-    All_PID_RUN_date0.Pitch_Gyro_target = -MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), -30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K, 30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K);
-    All_PID_RUN_date0.Roll_Gyro_target  = -MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K, 30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K);
+    All_PID_RUN_date0.Pitch_Gyro_target = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), -30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K, 30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K);
+    All_PID_RUN_date0.Roll_Gyro_target  = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K, 30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K);
 
 }
 
 void PID_Update_0(void)
 {
-    All_PID_RUN_date0.Pitch_Gyro_output = PID_Update(&All_PID_Controler0.Pitch_Gyro_Control, All_PID_RUN_date0.Pitch_Gyro_target, mpu_all_data.BT_RF_mpu_data0.gyro_y, PID_TASK_PERIOD_S);
-    All_PID_RUN_date0.Roll_Gyro_output  = PID_Update(&All_PID_Controler0.Roll_Gyro_Control, All_PID_RUN_date0.Roll_Gyro_target, mpu_all_data.BT_RF_mpu_data0.gyro_x, PID_TASK_PERIOD_S);
+    All_PID_RUN_date0.Pitch_Gyro_output =  PID_Update(&All_PID_Controler0.Pitch_Gyro_Control, All_PID_RUN_date0.Pitch_Gyro_target, mpu_all_data.BT_RF_mpu_data0.gyro_y, PID_TASK_PERIOD_S);
+    All_PID_RUN_date0.Roll_Gyro_output  =  PID_Update(&All_PID_Controler0.Roll_Gyro_Control, All_PID_RUN_date0.Roll_Gyro_target, - mpu_all_data.BT_RF_mpu_data0.gyro_x, PID_TASK_PERIOD_S);
 
+}
+
+void swich_fly_mode(void)
+{
+    if (ApplyPpmDeadband(PPM_Databuf[6])  <=  (PPM_MID_US - PPM_BAND_US))
+    {
+        
+        All_PID_RUN_date0.Fly_Mode = 0;
+        
+    }
+    else
+    {
+        
+        All_PID_RUN_date0.Fly_Mode = 1;//角速度
+        
+    }
+    
+    if (ApplyPpmDeadband(PPM_Databuf[4])  <=  (PPM_MID_US - PPM_BAND_US))
+    {
+        
+        All_PID_RUN_date0.Go_to_fly_flag = 0; //停止飞行
+        
+    }
+    else
+    {
+        if (ApplyPpmDeadband(PPM_Databuf[2]) <=  (PPM_MID_US - PPM_DEADBAND_US))
+        {
+            All_PID_RUN_date0.Go_to_fly_flag = 1;//开始飞行
+        }
+    }
+    
+    
+    
 }
 
 void AirPlane_run(void)
 {
     
-    All_PID_RUN_date0.Pitch_G90_output = MapInputToFloat(All_PID_RUN_date0.Pitch_Gyro_output, -300.0f, 300.0f, 500.0f, 2500.0f);
-    All_PID_RUN_date0.Roll_G90_output = MapInputToFloat(All_PID_RUN_date0.Roll_Gyro_output, -300.0f, 300.0f, 500.0f, 2500.0f);
+    if (All_PID_RUN_date0.Fly_Mode == 1) //角速度
+    {
+        All_PID_RUN_date0.Pitch_G90_output = MapInputToFloat(All_PID_RUN_date0.Pitch_Gyro_output, -300.0f, 300.0f, 500.0f, 2500.0f);
+        All_PID_RUN_date0.Roll_G90_output = MapInputToFloat(All_PID_RUN_date0.Roll_Gyro_output, -300.0f, 300.0f, 500.0f, 2500.0f);
     
-    All_PID_RUN_date0.Thrust_output = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), 1000.0f, 2000.0f);
+        All_PID_RUN_date0.Thrust_output = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), 1000.0f, 2000.0f);
+    }
+    else if (All_PID_RUN_date0.Fly_Mode == 0)
+    {
+        
+        All_PID_RUN_date0.Pitch_G90_output =  MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), 500.0f, 2500.0f);
+        All_PID_RUN_date0.Roll_G90_output =  MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), 500.0f, 2500.0f);
+        
+        All_PID_RUN_date0.Thrust_output = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), 1000.0f, 2000.0f);
+    }
     
-    PWM_Set(    All_PID_RUN_date0.Thrust_output,
-                All_PID_RUN_date0.Pitch_G90_output,
-                All_PID_RUN_date0.Roll_G90_output,
-                1500);
-
+    if (All_PID_RUN_date0.Go_to_fly_flag == 1)
+    {
+        PWM_Set(    All_PID_RUN_date0.Thrust_output,
+            All_PID_RUN_date0.Pitch_G90_output,
+            All_PID_RUN_date0.Roll_G90_output,
+            1500);
+    }
+    else
+    {
+        PWM_Set(    1000,
+                    1500,
+                    1500,
+                    1500);
+    }
+    
+    
 }
-
 void TASK_ALLControl_Update(void)
 {
     
@@ -179,6 +235,8 @@ void TASK_ALLControl_Update(void)
     
     PID_Update_0();
     
+    swich_fly_mode();
+        
     AirPlane_run();
     
     
