@@ -105,9 +105,6 @@
     <ClCompile Include="mpu6050.c">
       <Filter>Source files\uesr\mpu</Filter>
     </ClCompile>
-    <ClCompile Include="Motor.c">
-      <Filter>Source files\uesr\All_Control\Motor</Filter>
-    </ClCompile>
     <ClCompile Include="pwm.c">
       <Filter>Source files\uesr\All_Control\Motor</Filter>
     </ClCompile>
@@ -330,9 +327,6 @@
     </ClInclude>
     <ClInclude Include="mpu6050.h">
       <Filter>Source files\uesr\mpu</Filter>
-    </ClInclude>
-    <ClInclude Include="Motor.h">
-      <Filter>Source files\uesr\All_Control\Motor</Filter>
     </ClInclude>
     <ClInclude Include="pwm.h">
       <Filter>Source files\uesr\All_Control\Motor</Filter>

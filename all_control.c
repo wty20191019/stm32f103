@@ -3,20 +3,23 @@
 #include <tim2_ppm.h>
 #include <mpu_All_Data.h>
 #include <Motor.h>
+#include <pwm.h>
 
 
 All_PID_Controler All_PID_Controler0;
 
 All_PID_RUN_date All_PID_RUN_date0 =
 {
-    .pid_Init_flag = 0,
-    .USE_flash_pid = 1,
-    .Yaw_Gyro_target = 0.0f,    
-    .Roll_Angle_target = 0.0f, 
-    .MotorA_Speed = 0,
-    .MotorB_Speed = 0,
-    .Yaw_Gyro_output = 0.0f,
-    .Roll_Angle_output = 0.0f,
+    . pid_Init_flag     = 0,
+    . USE_flash_pid     = 1,
+    . Pitch_Gyro_target = 0,
+    . Roll_Gyro_target  = 0,
+    . Pitch_Gyro_output = 0,
+    . Roll_Gyro_output  = 0,
+    . Pitch_G90_output  = 0,
+    . Roll_G90_output   = 0,
+    . Thrust_output     = 0,
+    . PitchRoll_Gyro_K  = 0,
 };
 
 
@@ -62,7 +65,14 @@ static float MapPpmToFloat(uint16_t input, float out_min, float out_max)
     return out_min + ((clamped - (float)PPM_MIN_US) * span_out / span_in);
 }
 
-
+//将输入值映射到指定的输出范围内
+static float MapInputToFloat(float input, float input_min, float input_max, float out_min, float out_max)
+{
+    float clamped = ClampFloat(input, input_min, input_max);
+    float span_in = input_max - input_min;
+    float span_out = out_max - out_min;
+    return out_min + ((clamped - input_min) * span_out / span_in);
+}
 
 //应用PPM死区，避免在中立附近产生小的输入值导致飞控系统产生不必要的响应
 static uint16_t ApplyPpmDeadband(uint16_t input)
@@ -132,28 +142,32 @@ void PID_Init_0(void)
 void get_target0(void)
 {
 
-// MapPpmToFloat(  ApplyPpmDeadband(PPM_Databuf[0]   )  , -10.0f, 10.0f   );
-
-    All_PID_RUN_date0.Roll_Angle_target = - MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), -30.0f, 30.0f);
-    All_PID_RUN_date0.Yaw_Gyro_target   = - MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -200.0f, 200.0f);
+    All_PID_RUN_date0.PitchRoll_Gyro_K  =  MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[7]), 1.0f, 8.0f);
+    All_PID_RUN_date0.Pitch_Gyro_target = -MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), -30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K, 30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K);
+    All_PID_RUN_date0.Roll_Gyro_target  = -MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), -30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K, 30.0f*All_PID_RUN_date0.PitchRoll_Gyro_K);
 
 }
 
 void PID_Update_0(void)
 {
-    All_PID_RUN_date0.Roll_Angle_output = PID_Update(&All_PID_Controler0.Roll_Angle_Control, All_PID_RUN_date0.Roll_Angle_target, mpu_all_data.attState.rollDeg, PID_TASK_PERIOD_S);
-    All_PID_RUN_date0.Yaw_Gyro_output   = PID_Update(&All_PID_Controler0.Yaw_Gyro_Control, All_PID_RUN_date0.Yaw_Gyro_target, mpu_all_data.BT_RF_mpu_data0.gyro_z, PID_TASK_PERIOD_S);
+    All_PID_RUN_date0.Pitch_Gyro_output = PID_Update(&All_PID_Controler0.Pitch_Gyro_Control, All_PID_RUN_date0.Pitch_Gyro_target, mpu_all_data.BT_RF_mpu_data0.gyro_y, PID_TASK_PERIOD_S);
+    All_PID_RUN_date0.Roll_Gyro_output  = PID_Update(&All_PID_Controler0.Roll_Gyro_Control, All_PID_RUN_date0.Roll_Gyro_target, mpu_all_data.BT_RF_mpu_data0.gyro_x, PID_TASK_PERIOD_S);
 
 }
 
-void CAR_run_Motor(void)
+void AirPlane_run(void)
 {
     
-    All_PID_RUN_date0.MotorA_Speed = 100 * ( - All_PID_RUN_date0.Roll_Angle_output + All_PID_RUN_date0.Yaw_Gyro_output);
-    All_PID_RUN_date0.MotorB_Speed = 100 * ( - All_PID_RUN_date0.Roll_Angle_output - All_PID_RUN_date0.Yaw_Gyro_output);
+    All_PID_RUN_date0.Pitch_G90_output = MapInputToFloat(All_PID_RUN_date0.Pitch_Gyro_output, -300.0f, 300.0f, 500.0f, 2500.0f);
+    All_PID_RUN_date0.Roll_G90_output = MapInputToFloat(All_PID_RUN_date0.Roll_Gyro_output, -300.0f, 300.0f, 500.0f, 2500.0f);
     
-    Motor_SetBoth(All_PID_RUN_date0.MotorA_Speed, All_PID_RUN_date0.MotorB_Speed);
+    All_PID_RUN_date0.Thrust_output = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), 1000.0f, 2000.0f);
     
+    PWM_Set(    All_PID_RUN_date0.Thrust_output,
+                All_PID_RUN_date0.Pitch_G90_output,
+                All_PID_RUN_date0.Roll_G90_output,
+                1500);
+
 }
 
 void TASK_ALLControl_Update(void)
@@ -165,7 +179,7 @@ void TASK_ALLControl_Update(void)
     
     PID_Update_0();
     
-    CAR_run_Motor();
+    AirPlane_run();
     
     
 }

@@ -76,7 +76,11 @@ void Task_Uart1Echo_Process(void)
             ALL_Control_TunePidBySlider((uint32_t)sliderId, (float)(gain / 100.0f));
         }
     }
-    USART1_SendString("1A\r\n");
+    char buffer[8];
+    sprintf(buffer, "%d", (int32_t)SCH_GetTick());
+    USART1_SendString("R_ms:");USART1_SendString(buffer);
+    USART1_SendString("\r\n");
+    //USART1_SendString("1A");
 }
 
 void NVIC_Config(void)
@@ -116,7 +120,8 @@ void Init_all(void)
     NVIC_Config();
     PPM_Init();
     PC13_LED_init();
-    Motor_Init();
+    PWM_Init();
+    PWM_Set(1500, 1500, 1500, 1500);
     
     USART1_Init(115200);
     IMU_Init();

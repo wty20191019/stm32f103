@@ -47,64 +47,223 @@
 #error "Invalid MPU6050_ACCEL_FS value (choose 2/4/8/16)"
 #endif
 
-/* DLPF 配置检查 */
-#if MPU6050_DLPF_CFG > 6
-#error "MPU6050_DLPF_CFG must be between 0 and 6"
-#endif
+/* ---------- 软件 I2C 引脚定义 ---------- */
 
-/* 时钟源检查 */
-#if MPU6050_CLOCK_SEL > 7
-#error "MPU6050_CLOCK_SEL must be between 0 and 7"
-#endif
+/* SCL -> PB6, SDA -> PB7 (与硬件 I2C 同引脚，但用 GPIO 模拟) */
+#define I2C_SCL_PORT    GPIOB
+#define I2C_SCL_PIN     GPIO_Pin_6
+#define I2C_SDA_PORT    GPIOB
+#define I2C_SDA_PIN     GPIO_Pin_7
 
+#define I2C_SCL_H()     GPIO_SetBits(I2C_SCL_PORT, I2C_SCL_PIN)
+#define I2C_SCL_L()     GPIO_ResetBits(I2C_SCL_PORT, I2C_SCL_PIN)
+#define I2C_SDA_H()     GPIO_SetBits(I2C_SDA_PORT, I2C_SDA_PIN)
+#define I2C_SDA_L()     GPIO_ResetBits(I2C_SDA_PORT, I2C_SDA_PIN)
+#define I2C_SCL_READ()  GPIO_ReadInputDataBit(I2C_SCL_PORT, I2C_SCL_PIN)
+#define I2C_SDA_READ()  GPIO_ReadInputDataBit(I2C_SDA_PORT, I2C_SDA_PIN)
 
+/* I2C 延时：控制通信速度，约 100kHz */
+#define I2C_DELAY_US    5
 
-/* ---------- I2C 底层操作（使用宏定义的 I2C 外设） ---------- */
-static uint8_t I2C_WriteByte(uint8_t reg, uint8_t data) {
-    while (I2C_GetFlagStatus(MPU6050_I2C, I2C_FLAG_BUSY)) ;
-    I2C_GenerateSTART(MPU6050_I2C, ENABLE);
-    while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_MODE_SELECT)) ;
+static void I2C_Delay(void)
+{
+    //systick_delay_us(I2C_DELAY_US);
+}
 
-    I2C_Send7bitAddress(MPU6050_I2C, MPU6050_ADDR_WRITE, I2C_Direction_Transmitter);
-    while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED)) ;
+/* ---------- 软件 I2C 底层操作 ---------- */
 
-    I2C_SendData(MPU6050_I2C, reg);
-    while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_BYTE_TRANSMITTING)) ;
+/**
+ * @brief SDA 设置为输入模式（开漏输出+上拉，释放总线）
+ */
+static void SDA_Input(void)
+{
+    GPIO_InitTypeDef GPIO_InitStructure;
+    GPIO_InitStructure.GPIO_Pin = I2C_SDA_PIN;
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU; /* 上拉输入 */
+    GPIO_Init(I2C_SDA_PORT, &GPIO_InitStructure);
+}
 
-    I2C_SendData(MPU6050_I2C, data);
-    while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_BYTE_TRANSMITTED)) ;
+/**
+ * @brief SDA 设置为输出模式（开漏输出）
+ */
+static void SDA_Output(void)
+{
+    GPIO_InitTypeDef GPIO_InitStructure;
+    GPIO_InitStructure.GPIO_Pin = I2C_SDA_PIN;
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_OD; /* 开漏输出 */
+    GPIO_Init(I2C_SDA_PORT, &GPIO_InitStructure);
+}
 
-    I2C_GenerateSTOP(MPU6050_I2C, ENABLE);
+/**
+ * @brief 发送 START 条件：SCL=1 时，SDA 从高变低
+ */
+static void I2C_Start(void)
+{
+    SDA_Output();
+    I2C_SDA_H();
+    I2C_SCL_H();
+    I2C_Delay();
+    I2C_SDA_L();
+    I2C_Delay();
+    I2C_SCL_L();
+    I2C_Delay();
+}
+
+/**
+ * @brief 发送 STOP 条件：SCL=1 时，SDA 从低变高
+ */
+static void I2C_Stop(void)
+{
+    SDA_Output();
+    I2C_SDA_L();
+    I2C_Delay();
+    I2C_SCL_H();
+    I2C_Delay();
+    I2C_SDA_H();
+    I2C_Delay();
+}
+
+/**
+ * @brief 发送一个字节，返回 ACK 状态
+ * @return 0: ACK (从机应答), 1: NACK (从机无应答)
+ */
+static uint8_t I2C_SendByte(uint8_t byte)
+{
+    SDA_Output();
+    for (uint8_t i = 0; i < 8; i++) {
+        if (byte & 0x80) {
+            I2C_SDA_H();
+        }
+        else {
+            I2C_SDA_L();
+        }
+        byte <<= 1;
+        I2C_Delay();
+        I2C_SCL_H();
+        I2C_Delay();
+        I2C_SCL_L();
+        I2C_Delay();
+    }
+
+    /* 释放 SDA，准备接收 ACK */
+    SDA_Input();
+    I2C_SDA_H(); /* 释放总线 */
+    I2C_Delay();
+    I2C_SCL_H();
+    I2C_Delay();
+
+    uint8_t ack = I2C_SDA_READ(); /* 0=ACK, 1=NACK */
+
+    I2C_SCL_L();
+    I2C_Delay();
+
+    return ack;
+}
+
+/**
+ * @brief 接收一个字节
+ * @param ack 1: 发送 ACK (继续接收), 0: 发送 NACK (最后一字节)
+ * @return 接收到的字节
+ */
+static uint8_t I2C_ReceiveByte(uint8_t ack)
+{
+    uint8_t byte = 0;
+
+    SDA_Input();
+    I2C_SDA_H(); /* 释放总线 */
+
+    for (uint8_t i = 0; i < 8; i++) {
+        byte <<= 1;
+        I2C_SCL_H();
+        I2C_Delay();
+        if (I2C_SDA_READ()) {
+            byte |= 0x01;
+        }
+        I2C_SCL_L();
+        I2C_Delay();
+    }
+
+    /* 发送 ACK/NACK */
+    SDA_Output();
+    if (ack) {
+        I2C_SDA_L(); /* ACK */
+    }
+    else {
+        I2C_SDA_H(); /* NACK */
+    }
+    I2C_Delay();
+    I2C_SCL_H();
+    I2C_Delay();
+    I2C_SCL_L();
+    I2C_Delay();
+
+    return byte;
+}
+
+/* ---------- 软件 I2C 读写接口 ---------- */
+
+/**
+ * @brief 向指定寄存器写入一个字节
+ * @return 0: 成功, 1: 从机无应答
+ */
+static uint8_t I2C_WriteByte(uint8_t reg, uint8_t data)
+{
+    I2C_Start();
+
+    if (I2C_SendByte(MPU6050_ADDR_WRITE)) {
+        I2C_Stop();
+        return 1;  /* 地址无应答 */
+    }
+
+    if (I2C_SendByte(reg)) {
+        I2C_Stop();
+        return 1;  /* 寄存器地址无应答 */
+    }
+
+    if (I2C_SendByte(data)) {
+        I2C_Stop();
+        return 1;  /* 数据无应答 */
+    }
+
+    I2C_Stop();
     return 0;
 }
 
-static uint8_t I2C_ReadBytes(uint8_t startReg, uint8_t *buf, uint8_t len) {
-    while (I2C_GetFlagStatus(MPU6050_I2C, I2C_FLAG_BUSY)) ;
-    I2C_GenerateSTART(MPU6050_I2C, ENABLE);
-    while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_MODE_SELECT)) ;
+/**
+ * @brief 从指定寄存器开始读取多个字节
+ * @return 0: 成功, 1: 从机无应答
+ */
+static uint8_t I2C_ReadBytes(uint8_t startReg, uint8_t *buf, uint8_t len)
+{
+    /* 第一阶段：写寄存器地址 */
+    I2C_Start();
 
-    I2C_Send7bitAddress(MPU6050_I2C, MPU6050_ADDR_WRITE, I2C_Direction_Transmitter);
-    while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED)) ;
-
-    I2C_SendData(MPU6050_I2C, startReg);
-    while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_BYTE_TRANSMITTED)) ;
-
-    I2C_GenerateSTART(MPU6050_I2C, ENABLE);
-    while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_MODE_SELECT)) ;
-
-    I2C_Send7bitAddress(MPU6050_I2C, MPU6050_ADDR_WRITE, I2C_Direction_Receiver);
-    while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_RECEIVER_MODE_SELECTED)) ;
-
-    for (uint8_t i = 0; i < len; i++) {
-        if (i == len - 1) {
-            I2C_AcknowledgeConfig(MPU6050_I2C, DISABLE);
-        }
-        while (!I2C_CheckEvent(MPU6050_I2C, I2C_EVENT_MASTER_BYTE_RECEIVED)) ;
-        buf[i] = I2C_ReceiveData(MPU6050_I2C);
+    if (I2C_SendByte(MPU6050_ADDR_WRITE)) {
+        I2C_Stop();
+        return 1;
     }
 
-    I2C_GenerateSTOP(MPU6050_I2C, ENABLE);
-    I2C_AcknowledgeConfig(MPU6050_I2C, ENABLE);
+    if (I2C_SendByte(startReg)) {
+        I2C_Stop();
+        return 1;
+    }
+
+    /* 第二阶段：重复 START，读取数据 */
+    I2C_Start();
+
+    if (I2C_SendByte(MPU6050_ADDR_READ)) {
+        I2C_Stop();
+        return 1;
+    }
+
+    for (uint8_t i = 0; i < len; i++) {
+        /* 最后一个字节发 NACK，其余发 ACK */
+        buf[i] = I2C_ReceiveByte(i < len - 1);
+    }
+
+    I2C_Stop();
     return 0;
 }
 
@@ -113,36 +272,34 @@ static uint8_t I2C_ReadBytes(uint8_t startReg, uint8_t *buf, uint8_t len) {
 void MPU_Init(void)
 {
     systick_delay_ms(200);
-    GPIO_InitTypeDef GPIO_InitStructure;
-    I2C_InitTypeDef I2C_InitStructure;
 
-    /* 使能 I2C1 时钟 (APB1) 和 GPIOB 时钟 (APB2) */
-    RCC_APB1PeriphClockCmd(RCC_APB1Periph_I2C1, ENABLE);
+    GPIO_InitTypeDef GPIO_InitStructure;
+
+    /* 使能 GPIOB 时钟 */
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);
 
-    /* PB6(SCL), PB7(SDA) 复用开漏输出 */
-    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_6 | GPIO_Pin_7;
+    /* SCL 配置为开漏输出 */
+    GPIO_InitStructure.GPIO_Pin = I2C_SCL_PIN;
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_OD;
-    GPIO_Init(GPIOB, &GPIO_InitStructure);
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_OD;
+    GPIO_Init(I2C_SCL_PORT, &GPIO_InitStructure);
 
-    /* I2C 配置 */
-    I2C_DeInit(MPU6050_I2C);
-    I2C_InitStructure.I2C_Mode = I2C_Mode_I2C;
-    I2C_InitStructure.I2C_DutyCycle = I2C_DutyCycle_2;
-    I2C_InitStructure.I2C_OwnAddress1 = 0x00;
-    I2C_InitStructure.I2C_Ack = I2C_Ack_Enable;
-    I2C_InitStructure.I2C_AcknowledgedAddress = I2C_AcknowledgedAddress_7bit;
-    I2C_InitStructure.I2C_ClockSpeed = 400000;
-    I2C_Init(MPU6050_I2C, &I2C_InitStructure);
+    /* SDA 配置为上拉输入（初始释放总线） */
+    GPIO_InitStructure.GPIO_Pin = I2C_SDA_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU;
+    GPIO_Init(I2C_SDA_PORT, &GPIO_InitStructure);
 
-    I2C_Cmd(MPU6050_I2C, ENABLE);
+    /* 初始状态：SCL=1, SDA=1 */
+    I2C_SCL_H();
+    I2C_SDA_H();
+
+    systick_delay_ms(10);
 
     /* ---- 配置 MPU6050 ---- */
     /* 1. 唤醒并选择时钟源 */
     I2C_WriteByte(PWR_MGMT_1, MPU6050_CLOCK_SEL);
     systick_delay_ms(200);
-    
+
     /* 2. 设置采样率分频 */
     I2C_WriteByte(SMPLRT_DIV, MPU6050_SMPLRT_DIV);
 
