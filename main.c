@@ -120,7 +120,10 @@ void Init_all(void)
     NVIC_Config();
     PPM_Init();
     PWM_Init();
-    PWM_Set(0, 0, 0, 0);
+    PWM_Set(0, 1500, 1500, 2000);
+    systick_delay_ms(1000);
+    PWM_Set(0, 1500, 1500, 1000);
+  
     PC13_LED_init();
     
     USART1_Init(115200);
@@ -151,23 +154,6 @@ int main()
     uint8_t is_motor = 0;
      while (1)
     {
-        //========================================================================
-        //电调校准
-        
-        if ( is_motor == 0  &&  (PPM_Databuf[2]) >  (PPM_MAX_US - PPM_DEADBAND_US))
-        {
-            while (1)
-            {
-                PWM_Set(PPM_Databuf[2], 1500, 1500, 1500);
-                if ((PPM_Databuf[0] > PPM_MAX_US - PPM_DEADBAND_US)&&(PPM_Databuf[1] > PPM_MAX_US - PPM_DEADBAND_US))
-                {
-                    is_motor = 1;
-                    break;
-                }
-            }
-        }
-        //========================================================================
-        
         Task_Uart1Echo_Process();
         systick_delay_ms(50);
     }

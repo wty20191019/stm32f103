@@ -198,7 +198,7 @@ void AirPlane_run(void)
         All_PID_RUN_date0.Pitch_G90_output = MapInputToFloat(All_PID_RUN_date0.Pitch_Gyro_output, -300.0f, 300.0f, 500.0f, 2500.0f);
         All_PID_RUN_date0.Roll_G90_output = MapInputToFloat(All_PID_RUN_date0.Roll_Gyro_output, -300.0f, 300.0f, 500.0f, 2500.0f);
     
-        All_PID_RUN_date0.Thrust_output = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), 1000.0f, 2000.0f);
+        All_PID_RUN_date0.Thrust_output = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[2]), 1000.0f, 2000.0f);
     }
     else if (All_PID_RUN_date0.Fly_Mode == 0)
     {
@@ -206,22 +206,22 @@ void AirPlane_run(void)
         All_PID_RUN_date0.Pitch_G90_output =  MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[1]), 500.0f, 2500.0f);
         All_PID_RUN_date0.Roll_G90_output =  MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[0]), 500.0f, 2500.0f);
         
-        All_PID_RUN_date0.Thrust_output = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[3]), 1000.0f, 2000.0f);
+        All_PID_RUN_date0.Thrust_output = MapPpmToFloat(ApplyPpmDeadband(PPM_Databuf[2]), 1000.0f, 2000.0f);
     }
     
     if (All_PID_RUN_date0.Go_to_fly_flag == 1)
     {
-        PWM_Set(    All_PID_RUN_date0.Thrust_output,
+        PWM_Set(    1500,
             All_PID_RUN_date0.Pitch_G90_output,
             All_PID_RUN_date0.Roll_G90_output,
-            1500);
+            All_PID_RUN_date0.Thrust_output);
     }
     else
     {
-        PWM_Set(    1000,
+        PWM_Set(    1500,
                     1500,
                     1500,
-                    1500);
+                    1000);
     }
     
     
